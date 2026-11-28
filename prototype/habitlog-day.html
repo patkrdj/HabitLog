@@ -226,6 +226,8 @@ h1 { margin: 0; font-family: var(--font-voice); font-weight: 700; font-size: cla
   background: var(--surface); border: 1px solid var(--card-line); border-radius: 18px; transform-origin: 14% 50%;
   transition: transform var(--t-recover) cubic-bezier(0.3, 1.45, 0.5, 1), border-color var(--t-vote) ease, scale var(--t-press) ease; }
 .habit.tilted { transform: rotate(-2.5deg); border-color: var(--accent-soft); }
+.habits-empty { display: grid; gap: 12px; justify-items: start; padding: 16px 18px; border: 1px dashed var(--card-line); border-radius: 18px; background: var(--surface); }
+.habits-empty p { margin: 0; font: 14px/1.6 var(--font-ui); color: var(--text-soft); }
 .screen.reduce .habit.tilted { transform: none; border-style: dashed; border-color: var(--accent); }
 .habit-main { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 48px; padding: 6px 8px; border: 0; border-radius: 12px; background: none; color: var(--text); text-align: left; cursor: pointer; -webkit-touch-callout: none; user-select: none; }
 .mark { flex: none; display: grid; place-items: center; }
@@ -302,10 +304,11 @@ h1 { margin: 0; font-family: var(--font-voice); font-weight: 700; font-size: cla
 .edit-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .edit-title { margin: 0; text-align: center; font: 700 18px/1.3 var(--font-voice); }
 .edit-label { margin: 0; font: 600 13px/1.4 var(--font-ui); color: var(--text-soft); }
-.edit-identity { display: grid; gap: 6px; }
-.identity-field { display: flex; align-items: center; gap: 8px; padding: 4px 14px; border: 1px solid var(--card-line); border-radius: 14px; background: var(--surface); }
-.identity-field span { flex: none; font: 15px/1 var(--font-voice); color: var(--text-soft); }
-.identity-field input { flex: 1; min-width: 0; padding: 10px 0; border: 0; background: transparent; color: var(--text); font: 700 16px/1.5 var(--font-voice); }
+/* '나는 … 사람이다' 줄이 화면 폭을 넘지 않게: 입력 칸은 기본 너비(20자)를 버리고 남은 자리만 쓴다 */
+.edit-identity { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.identity-field { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 14px; border: 1px solid var(--card-line); border-radius: 14px; background: var(--surface); }
+.identity-field span { flex: none; font: 15px/1 var(--font-voice); color: var(--text-soft); white-space: nowrap; }
+.identity-field input { flex: 1 1 0; width: 0; min-width: 0; padding: 10px 0; border: 0; background: transparent; color: var(--text); font: 700 16px/1.5 var(--font-voice); }
 .identity-field input:focus { outline: none; }
 .identity-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .edit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 4px; }
@@ -333,6 +336,8 @@ h1 { margin: 0; font-family: var(--font-voice); font-weight: 700; font-size: cla
 .edit-msg:empty { padding: 0; }
 .edit-foot { display: grid; justify-items: center; gap: 4px; margin-top: 4px; }
 .edit-foot .primary { width: 100%; }
+.edit-data { display: grid; gap: 8px; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--card-line); }
+.edit-data-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* 루틴 페이지: 피사 두오모 광장의 생애의 산책로처럼 습관을 한 줄의 길로 잇는다 */
 .rt-formula { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); font: 15px/1.55 var(--font-voice); text-align: center; text-wrap: balance; }
@@ -596,6 +601,10 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
               <button type="button" class="ghost small" id="openEdit" aria-label="습관 편집">편집</button>
             </div>
             <ul class="habits" id="habitList" aria-labelledby="habitListTitle"></ul>
+            <div class="habits-empty" id="habitsEmpty" hidden>
+              <p>아직 습관이 없어요. 매일 지키고 싶은 습관을 한두 개만 적어 보세요. 링은 습관 수만큼 나뉘어요.</p>
+              <button type="button" class="primary small" id="addFirst">습관 추가</button>
+            </div>
 
             <!-- 카드 전체가 아니라 '기록 시작' 버튼만 눌리게 해서, 습관을 체크하다 손이 미끄러져도 저녁 기록이 열리지 않게 한다 -->
             <div class="record-card">
@@ -627,7 +636,16 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
             <p class="edit-hint">기록할 습관은 가장 중요한 몇 개면 충분해요. 링은 습관 수만큼 나뉘고, 습관은 6개까지 둘 수 있어요. '언제·어디서'에는 시각과 장소를, '무엇 다음에'에는 이미 매일 하는 일이나 앞선 습관을 골라요. 이어진 습관은 '루틴' 탭에서 하나의 길로 보여요.</p>
             <div class="edit-foot">
               <button type="button" class="primary" id="editSaveBottom">저장하고 돌아가기</button>
-              <button type="button" class="link-btn" id="editExample">예시 습관으로 되돌리기</button>
+            </div>
+            <div class="edit-data">
+              <p class="edit-label">기록 보관</p>
+              <p class="edit-hint">기록은 이 휴대폰 안에 저장돼서 앱을 업데이트해도 그대로 남아요. 휴대폰을 바꾸거나 앱을 지우기 전에는 백업 파일로 내보내 두세요.</p>
+              <div class="edit-data-btns">
+                <button type="button" class="ghost small" id="dataExport">백업 내보내기</button>
+                <button type="button" class="ghost small" id="dataImport">백업 불러오기</button>
+              </div>
+              <p class="edit-msg" id="dataMsg" role="status"></p>
+              <input type="file" id="dataFile" accept="application/json,.json" hidden>
             </div>
           </section>
 
@@ -677,7 +695,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
               <ul class="mo-stats" id="moStats"></ul>
               <p class="pr-note">●와 ◐는 모두 한 표예요. 쉬는 날(–)은 세지 않고 사슬도 끊지 않아요. 아직 끝나지 않은 오늘의 ○는 빼고 셌어요.</p>
             </section>
-            <p class="pr-source">지난 날의 기록은 시연용 예시예요. 오늘 칸은 지금 기록에 따라 바뀌어요. 앱 연출 설계 2.4·3.4절의 '알함브라의 벽'과 습관 원리 정리 5-4(습관 추적)를 따랐어요.</p>
+            <p class="pr-source">날마다 체크한 기록이 쌓여 한 달의 무늬가 돼요. 앱 연출 설계 2.4·3.4절의 '알함브라의 벽'과 습관 원리 정리 5-4(습관 추적)를 따랐어요.</p>
           </section>
 
           <section class="view view-principles" id="viewPrinciples" aria-labelledby="prTitle" hidden>
@@ -853,7 +871,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
             <p class="night-moment" id="nightMoment"></p>
             <p class="night-diary" id="nightDiary" hidden></p>
             <div class="night-sum" id="nightSum"></div>
-            <button type="button" class="primary" id="restart">새 하루로 다시 보기</button>
+            <button type="button" class="primary" id="restart">오늘 화면으로</button>
           </section>
 
           <nav class="tabbar" id="tabbar" aria-label="페이지">
@@ -898,7 +916,6 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
           </div>
         </fieldset>
         <div class="switches">
-          <label class="switch" for="optMissed"><span>어제 놓친 습관 보이기</span><input type="checkbox" id="optMissed" checked></label>
           <label class="switch" for="optReduce"><span>동작 줄이기</span><input type="checkbox" id="optReduce"></label>
           <label class="switch" for="optSound"><span>소리 켜기</span><input type="checkbox" id="optSound"></label>
         </div>
@@ -916,11 +933,11 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
         <h2>눌러 볼 것</h2>
         <ul class="howto">
           <li>습관을 누르면 한 표가 채워져요(●). '2분'을 누르거나 습관을 길게 누르면 반쪽만 채워져요(◐).</li>
-          <li>기울어진 습관은 어제 쉬어 간 습관이에요. 2분 버전으로 기록하면 다시 똑바로 서요.</li>
+          <li>기울어진 습관은 어제 ✕로 기록한 습관이에요. 2분 버전으로 기록하면 다시 똑바로 서요.</li>
           <li>습관을 모두 채우면 위에서 빛이 내려와요. 하루에 한 번만 일어나요.</li>
           <li>'편집'을 누르면 습관의 이름, 2분 버전, 언제·어디서, 무엇 다음에를 고치고 습관을 추가, 삭제하거나 순서를 바꿀 수 있어요. 가운데 문장을 바꿔 저장하면 링 한가운데에 새로 새겨져요.</li>
           <li>'루틴' 탭에서는 이미 하는 일 다음에 이어 붙인 습관이 하나의 길로 보여요. 앞 습관을 마치면 다음 습관까지 길이 밝아져요.</li>
-          <li>'달력' 탭에서는 한 달 동안 얼마나 지켰는지 타일 무늬로 봐요. 습관을 하나 고르면 그 습관만, 날짜를 누르면 그날의 기록이 보여요. 지난 날의 기록은 시연용 예시예요.</li>
+          <li>'달력' 탭에서는 한 달 동안 얼마나 지켰는지 타일 무늬로 봐요. 습관을 하나 고르면 그 습관만, 날짜를 누르면 그날의 기록이 보여요.</li>
           <li>'원칙' 탭에서 아토믹 해빗의 원칙과, 각 원칙이 이 앱의 어디에 쓰였는지 볼 수 있어요.</li>
           <li>'오늘의 기록'을 열면 저녁 모드로 바뀌고, 마지막에 하루를 덮어요.</li>
         </ul>
@@ -933,7 +950,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
         </ul>
       </section>
 
-      <p class="footnote">편집한 습관과 가운데 문장은 이 브라우저에만 저장돼요. 달력의 지난 날 기록은 시연용 예시예요. 진동은 지원하는 기기와 브라우저에서만 울려서, 연출 기록에 어떤 햅틱이 쓰일지 함께 적어 두었어요. 소리는 기본으로 꺼져 있어요.</p>
+      <p class="footnote">습관, 가운데 문장, 날마다의 기록은 이 브라우저에만 저장돼요. 진동은 지원하는 기기와 브라우저에서만 울려서, 연출 기록에 어떤 햅틱이 쓰일지 함께 적어 두었어요. 소리는 기본으로 꺼져 있어요.</p>
     </aside>
   </main>
 </div>
@@ -943,15 +960,17 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const svgNS = "http://www.w3.org/2000/svg";
-  const STORE_KEY = "habitlog-prototype-v1";
-  // 이름을 HabbitLog에서 HabitLog로 바꾸기 전에 저장한 기록도 읽는다
-  const LEGACY_STORE_KEY = "habbitlog-prototype-v1";
-  const LEGACY_TODAY_KEY = "habbitlog-today-v1";
+  // 모든 기록을 담는 저장 칸. 형식이 바뀌면 SCHEMA를 올리고, 옛 형식을 읽어 옮기는 코드를 남긴다
+  const STORE_KEY = "habitlog-data-v2";
+  const SCHEMA = 2;
+  // 0.1.x에서 쓰던 저장 칸(HabbitLog 시절 이름 포함). 새 저장 칸이 비어 있을 때 한 번만 읽어 옮긴다
+  const OLD_STORE_KEYS = ["habitlog-prototype-v1", "habbitlog-prototype-v1"];
+  const OLD_TODAY_KEYS = ["habitlog-today-v1", "habbitlog-today-v1"];
+  const STATES = ["empty", "full", "half", "miss", "rest"];
   const MAX_HABITS = 6;
-  // 안드로이드 앱(WebView)으로 열렸을 때만 켜지는 것들: 실제 햅틱, 시스템 막대 색, 뒤로 가기, 오늘 기록 보관
+  // 안드로이드 앱(WebView)으로 열렸을 때만 켜지는 것들: 실제 햅틱, 시스템 막대 색, 뒤로 가기, 기기 안 파일에 기록 보관
   const APP = document.documentElement.classList.contains("app");
   const NATIVE = window.HabitLogNative || null;
-  const TODAY_KEY = "habitlog-today-v1";
 
   const screenEl = $("#screen");
   const ringWrap = $("#ringWrap");
@@ -979,12 +998,8 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   const todName = { dawn: "새벽", day: "낮", dusk: "해 질 녘", night: "밤" };
   const greetings = { dawn: "고요한 새벽이에요", day: "좋은 하루예요", dusk: "하루가 저물어 가요", night: "수고한 하루였어요" };
   const moodName = { clear: "맑음", partly: "조금 흐림", cloudy: "흐림", rain: "비", storm: "천둥" };
-  const EXAMPLE_IDENTITY = "몸과 마음을 돌보는";
-  const exampleHabits = () => ([
-    { uid: "water", name: "아침 물 한 잔", mini: "한 모금 마시기", when: "07:00 부엌에서", afterUid: "", afterText: "이불 개기", motif: 0, since: "" },
-    { uid: "read", name: "책 10쪽 읽기", mini: "1쪽 펴 보기", when: "거실 창가에서", afterUid: "water", afterText: "", motif: 1, since: "" },
-    { uid: "stretch", name: "저녁 스트레칭", mini: "2분 몸 풀기", when: "22:00 침실에서", afterUid: "", afterText: "양치", motif: 2, since: "" },
-  ]);
+  // 0.1.x 시제품이 처음부터 넣어 두던 예시 습관. 이것만 있던 기록은 옮기지 않고 빈 상태로 시작한다
+  const OLD_EXAMPLES = { water: "아침 물 한 잔", read: "책 10쪽 읽기", stretch: "저녁 스트레칭" };
   let uidSeq = 0;
   const newUid = () => "h" + Date.now().toString(36) + (uidSeq++).toString(36);
 
@@ -1060,92 +1075,175 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   const keyOf = (d) => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
   function todayDate() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
 
-  /* ── 저장 (이 브라우저에만) ── */
-  function loadSaved() {
-    try {
-      const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem(LEGACY_STORE_KEY);
-      if (!raw) return null;
-      const data = JSON.parse(raw);
-      if (!data || !Array.isArray(data.habits)) return null;
-      const seen = new Set();
-      const habits = data.habits
-        .filter((h) => h && typeof h.name === "string" && h.name.trim())
-        .slice(0, MAX_HABITS)
-        .map((h) => {
-          let uid = String(h.uid || "").replace(/[^a-zA-Z0-9_-]/g, "");
-          if (!uid || seen.has(uid)) uid = newUid();
-          seen.add(uid);
-          let when = String(h.when || "").slice(0, 30);
-          let afterText = String(h.afterText || "").slice(0, 24);
-          // 이전 시제품은 '양치한 다음'을 언제·어디서 칸에 적었다. 그런 문장은 '무엇 다음에'로 옮긴다
-          if (!("afterText" in h) && !h.afterUid && /다음에?$/.test(when.trim())) { afterText = when.trim().slice(0, 24); when = ""; }
-          return {
-            uid: uid, name: String(h.name).trim().slice(0, 24), mini: String(h.mini || "").slice(0, 30), when: when,
-            afterUid: String(h.afterUid || "").replace(/[^a-zA-Z0-9_-]/g, ""), afterText: afterText,
-            motif: Number.isInteger(h.motif) ? h.motif : -1,
-            since: /^\d{4}-\d{2}-\d{2}$/.test(String(h.since || "")) ? String(h.since) : "",
-          };
-        });
-      if (!habits.length) return null;
-      return { identity: typeof data.identity === "string" ? data.identity.slice(0, 30) : EXAMPLE_IDENTITY, habits: assignMotifs(normalizeLinks(habits)) };
-    } catch (e) { return null; }
+  /* ── 저장 ──
+     습관, 가운데 문장, 날마다의 기록을 한 덩어리(db)로 저장한다.
+     앱에서는 기기 안의 파일(HabitLogNative)에 쓰고 이 페이지의 저장소에도 한 벌 둔다. 웹에서는 이 브라우저에만 둔다.
+     앱 파일은 업데이트해도 그대로 남는다. 나중 버전이 만든 모르는 칸이 있어도 지우지 않고 그대로 다시 쓴다.
+     db = { schema, identity, habits: [...], days: { "YYYY-MM-DD": { s: { 습관uid: 상태 }, mood, notes, closed } } } */
+  let db = null;
+  let dayKeyNow = keyOf(todayDate());
+  function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function lsSet(key, text) { try { localStorage.setItem(key, text); return true; } catch (e) { return false; } }
+  function readRaw() {
+    if (NATIVE && NATIVE.loadData) {
+      try { const s = NATIVE.loadData(); if (s) return s; } catch (e) { /* 파일을 읽지 못하면 페이지 저장소를 본다 */ }
+    }
+    return lsGet(STORE_KEY);
   }
-  function persist() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ identity: state.identity, habits: state.habits })); } catch (e) { /* 저장할 수 없는 환경 */ }
+  function writeRaw(text) {
+    if (NATIVE && NATIVE.saveData) {
+      try { NATIVE.saveData(text); } catch (e) { /* 파일에 못 쓰면 페이지 저장소에라도 남긴다 */ }
+    }
+    lsSet(STORE_KEY, text);
   }
-  // 앱에서는 오늘의 기록을 날짜와 함께 보관해, 앱을 닫았다 열어도 이어지게 한다
+  // 지금 기록을 따로 한 벌 남긴다(백업을 불러오기 전, 읽을 수 없는 기록을 만났을 때)
+  function keepCopy(tag, text) {
+    if (NATIVE && NATIVE.keepCopy) {
+      try { NATIVE.keepCopy(tag, text); } catch (e) { /* 남기지 못해도 계속한다 */ }
+    }
+    lsSet(STORE_KEY + "-" + tag, text);
+  }
+  function cleanHabits(list) {
+    const seen = new Set();
+    const habits = list
+      .filter((h) => h && typeof h.name === "string" && h.name.trim())
+      .slice(0, MAX_HABITS)
+      .map((h) => {
+        let uid = String(h.uid || "").replace(/[^a-zA-Z0-9_-]/g, "");
+        if (!uid || seen.has(uid)) uid = newUid();
+        seen.add(uid);
+        let when = String(h.when || "").slice(0, 30);
+        let afterText = String(h.afterText || "").slice(0, 24);
+        // 이전 시제품은 '양치한 다음'을 언제·어디서 칸에 적었다. 그런 문장은 '무엇 다음에'로 옮긴다
+        if (!("afterText" in h) && !h.afterUid && /다음에?$/.test(when.trim())) { afterText = when.trim().slice(0, 24); when = ""; }
+        return {
+          uid: uid, name: String(h.name).trim().slice(0, 24), mini: String(h.mini || "").slice(0, 30), when: when,
+          afterUid: String(h.afterUid || "").replace(/[^a-zA-Z0-9_-]/g, ""), afterText: afterText,
+          motif: Number.isInteger(h.motif) ? h.motif : -1,
+          since: /^\d{4}-\d{2}-\d{2}$/.test(String(h.since || "")) ? String(h.since) : "",
+        };
+      });
+    return assignMotifs(normalizeLinks(habits));
+  }
+  const isDayKey = (k) => /^\d{4}-\d{2}-\d{2}$/.test(String(k));
+  // 읽어 온 기록을 앱이 쓰는 모양으로 다듬는다. 모르는 칸은 지우지 않는다
+  function cleanDb(data) {
+    const out = data && typeof data === "object" && !Array.isArray(data) ? data : {};
+    out.schema = Number.isInteger(out.schema) && out.schema > SCHEMA ? out.schema : SCHEMA;
+    out.identity = typeof out.identity === "string" ? out.identity.slice(0, 30) : "";
+    out.habits = cleanHabits(Array.isArray(out.habits) ? out.habits : []);
+    const days = {};
+    if (out.days && typeof out.days === "object") {
+      Object.keys(out.days).forEach((k) => {
+        const r = out.days[k];
+        if (!isDayKey(k) || !r || typeof r !== "object") return;
+        if (!r.s || typeof r.s !== "object") r.s = {};
+        days[k] = r;
+      });
+    }
+    out.days = days;
+    return out;
+  }
+  // 0.1.x는 습관 목록과 '오늘 하루'만 따로 저장했다. 예시 습관 그대로였다면 빈 상태로 시작한다
+  function migrateOld() {
+    const read = (keys) => {
+      for (const k of keys) { try { const v = JSON.parse(lsGet(k) || "null"); if (v) return v; } catch (e) { /* 다음 칸 */ } }
+      return null;
+    };
+    const old = read(OLD_STORE_KEYS);
+    const today = read(OLD_TODAY_KEYS);
+    const data = { schema: SCHEMA, identity: "", habits: [], days: {} };
+    const habits = old && Array.isArray(old.habits) ? cleanHabits(old.habits) : [];
+    const onlyExamples = habits.every((h) => OLD_EXAMPLES[h.uid] === h.name);
+    if (!habits.length || onlyExamples) return data;
+    data.identity = typeof old.identity === "string" ? old.identity.slice(0, 30) : "";
+    data.habits = habits;
+    habits.forEach((h) => { if (!h.since) h.since = dayKeyNow; });
+    if (today && isDayKey(today.date) && today.today) {
+      const s = {};
+      habits.forEach((h) => { const v = today.today[h.uid]; if (v && v !== "empty" && STATES.indexOf(v) >= 0) s[h.uid] = v; });
+      data.days[today.date] = { s: s };
+      if (moodName[today.mood]) data.days[today.date].mood = today.mood;
+    }
+    return data;
+  }
+  function loadDb() {
+    const raw = readRaw();
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return cleanDb(parsed);
+      } catch (e) { /* 아래에서 따로 남긴다 */ }
+      // 읽을 수 없는 기록은 덮어쓰기 전에 따로 한 벌 남겨 둔다
+      keepCopy("unreadable", raw);
+    }
+    return cleanDb(migrateOld());
+  }
+  function saveDb() {
+    db.schema = Math.max(db.schema || 0, SCHEMA);
+    db.identity = state.identity;
+    db.habits = state.habits;
+    db.updated = new Date().toISOString();
+    writeRaw(JSON.stringify(db));
+  }
+  function dayRec(key, create) {
+    if (!db.days[key] && create) db.days[key] = { s: {} };
+    return db.days[key] || null;
+  }
+  function recState(key, uid) {
+    const r = db.days[key];
+    const v = r && r.s ? r.s[uid] : null;
+    return STATES.indexOf(v) >= 0 ? v : null;
+  }
+  function shiftKey(key, n) {
+    const d = new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10));
+    d.setDate(d.getDate() + n);
+    return keyOf(d);
+  }
+  // 오늘의 체크와 마음 날씨를 오늘 날짜 칸에 적는다. 오늘 목록에서 뺀 습관의 기록도 지우지 않는다
   function saveToday() {
-    if (!APP) return;
-    try { localStorage.setItem(TODAY_KEY, JSON.stringify({ date: keyOf(todayDate()), today: state.today, mood: state.mood, oculusShown: state.oculusShown })); } catch (e) { /* 저장할 수 없는 환경 */ }
+    const r = db.days[dayKeyNow];
+    const s = {};
+    if (r && r.s) Object.keys(r.s).forEach((uid) => { if (!state.habits.some((h) => h.uid === uid)) s[uid] = r.s[uid]; });
+    state.habits.forEach((h) => { const v = state.today[h.uid]; if (v && v !== "empty") s[h.uid] = v; });
+    if (r || Object.keys(s).length || state.mood) {
+      const rec = dayRec(dayKeyNow, true);
+      rec.s = s;
+      if (state.mood) rec.mood = state.mood;
+      if (state.oculusShown) rec.oculus = true; else delete rec.oculus;
+    }
+    saveDb();
   }
-  function restoreToday() {
-    if (!APP) return;
-    try {
-      const data = JSON.parse(localStorage.getItem(TODAY_KEY) || localStorage.getItem(LEGACY_TODAY_KEY) || "null");
-      if (!data || data.date !== keyOf(todayDate()) || !data.today) return;
-      const allowed = ["empty", "full", "half", "miss", "rest"];
-      state.habits.forEach((h) => { if (allowed.indexOf(data.today[h.uid]) >= 0) state.today[h.uid] = data.today[h.uid]; });
-      if (moodName[data.mood]) state.mood = data.mood;
-      state.oculusShown = !!data.oculusShown;
-    } catch (e) { /* 읽을 수 없는 기록은 건너뛴다 */ }
+  function loadToday() {
+    const r = db.days[dayKeyNow];
+    const t = {};
+    state.habits.forEach((h) => { t[h.uid] = recState(dayKeyNow, h.uid) || "empty"; });
+    state.today = t;
+    state.mood = r && moodName[r.mood] ? r.mood : null;
+    state.oculusShown = !!(r && r.oculus);
   }
 
-  const saved = loadSaved();
+  db = loadDb();
   const reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   const state = {
     tod: "auto",
-    identity: saved ? saved.identity : EXAMPLE_IDENTITY,
-    habits: saved ? saved.habits : assignMotifs(normalizeLinks(exampleHabits())),
+    identity: db.identity,
+    habits: db.habits,
     today: {},
-    mood: "partly",
-    showMissed: true,
+    mood: null,
     reduce: reduceQuery ? reduceQuery.matches : false,
     sound: false,
     oculusShown: false,
     oculusPending: false,
-    missedUid: null,
     step: 0,
     view: "day",
     editReturn: "day",
     editOpener: null,
   };
-  function freshToday() {
-    const t = {};
-    state.habits.forEach((h) => { t[h.uid] = !APP && h.uid === "water" ? "full" : "empty"; });
-    return t;
-  }
-  state.today = freshToday();
-  restoreToday();
+  loadToday();
+  saveDb();
   const stateOf = (h) => state.today[h.uid] || "empty";
   const isDone = (st) => st === "full" || st === "half";
-  /* 어제 놓친 습관(시연용). 순서를 바꿔도 같은 습관에 남는다 */
-  function pickMissed() {
-    if (state.habits.some((h) => h.uid === state.missedUid)) return;
-    const read = state.habits.find((h) => h.uid === "read");
-    const fallback = state.habits[Math.min(1, state.habits.length - 1)];
-    state.missedUid = read ? read.uid : fallback ? fallback.uid : null;
-  }
-  pickMissed();
 
   /* ── 피드백: 햅틱, 소리, 기록 ── */
   function haptic(kind) {
@@ -1238,7 +1336,8 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     ring.innerHTML = "";
     segs = {};
     ring.append(svgEl("circle", { cx: CX, cy: CY, r: 98, class: "halo-fill" }), svgEl("circle", { cx: CX, cy: CY, r: 98, class: "halo" }));
-    const n = state.habits.length, step = 360 / n;
+    const n = state.habits.length, step = 360 / Math.max(n, 1);
+    if (!n) ring.append(svgEl("circle", { cx: CX, cy: CY, r: R, class: "seg-track", style: "cursor: default" }));
     state.habits.forEach((h, i) => {
       const a0 = -90 + i * step + GAP / 2, a1 = a0 + step - GAP;
       const d = arcPath(R, a0, a1);
@@ -1296,11 +1395,14 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" class="mk-line"/></svg>';
   }
   const stateWord = { empty: "아직", full: "했다", half: "2분 버전", miss: "못 했다", rest: "쉬는 날" };
-  function isTilted(h) { return state.showMissed && h.uid === state.missedUid && stateOf(h) === "empty"; }
+  // 어제 ✕로 기록한 습관이 오늘 아직 비어 있으면 피사의 탑처럼 기운다
+  function isTilted(h) { return stateOf(h) === "empty" && recState(shiftKey(dayKeyNow, -1), h.uid) === "miss"; }
 
   function buildHabits() {
     list.innerHTML = "";
     rows = {};
+    list.hidden = !state.habits.length;
+    $("#habitsEmpty").hidden = state.habits.length > 0;
     state.habits.forEach((h) => {
       const li = document.createElement("li");
       li.className = "habit";
@@ -1323,7 +1425,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
       const note = document.createElement("p");
       note.className = "tilt-note";
       const noteText = document.createElement("span");
-      noteText.textContent = "어제는 쉬어 갔어요.";
+      noteText.textContent = "어제는 ✕였어요. 오늘은 ◐라도.";
       const fix = document.createElement("button");
       fix.type = "button"; fix.className = "link-btn"; fix.textContent = "2분 버전으로 세우기";
       note.append(noteText, fix);
@@ -1543,40 +1645,26 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   }
 
   /* ── 한 달 (알함브라의 벽) ── */
-  // 지난 날의 기록은 시연용 예시다. 같은 날에는 언제나 같은 무늬가 나오도록 날짜와 습관에서 정한다
-  const DEMO_BACK = 2;
+  // 지난 날은 저장된 기록을 그대로 보여 준다
   const ROSE = { 1: [0, 20], 2: [8, 12], 3: [9, 11], 4: [9.5, 10], 5: [10.5, 9], 6: [11, 8.5] };
   const fmtDay = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "long" });
   const mo = (() => { const t = todayDate(); return { y: t.getFullYear(), m: t.getMonth(), sel: t.getDate(), filter: "all" }; })();
   let layTimer = null;
-  function hash32(s) {
-    let h = 2166136261;
-    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
-  }
-  function rawDemo(uid, key) {
-    const r = (hash32(uid + "|" + key) % 1000) / 1000;
-    return r < 0.6 ? "full" : r < 0.74 ? "half" : r < 0.87 ? "miss" : r < 0.93 ? "rest" : "full";
-  }
   // 그날 그 습관의 기호. null은 기록이 없는 칸(습관을 만들기 전, 아직 오지 않은 날)
   function dayState(h, d) {
-    const t0 = todayDate();
     const key = keyOf(d);
-    if (h.since && key < h.since) return null;
-    const ago = Math.round((t0 - d) / 86400000);
-    if (ago < 0) return null;
-    if (ago === 0) return stateOf(h);
-    if (state.showMissed && h.uid === state.missedUid) {
-      if (ago === 1) return "miss";
-      if (ago === 2) return "full";
-    }
-    const raw = rawDemo(h.uid, key);
-    if (raw === "miss") {
-      const prev = new Date(d);
-      prev.setDate(prev.getDate() - 1);
-      if (rawDemo(h.uid, keyOf(prev)) === "miss") return "half"; // ✕ 다음 날은 ◐라도
-    }
-    return raw;
+    if (key > dayKeyNow) return null;
+    if (key === dayKeyNow) return stateOf(h);
+    const v = recState(key, h.uid);
+    if (v) return v;
+    return h.since && key >= h.since ? "empty" : null;
+  }
+  // 기록이 시작된 가장 이른 날. 그보다 앞 달로는 넘기지 않는다
+  function firstKey() {
+    let first = dayKeyNow;
+    Object.keys(db.days).forEach((k) => { if (k < first) first = k; });
+    state.habits.forEach((h) => { if (h.since && h.since < first) first = h.since; });
+    return first;
   }
   // 이달의 표와 가장 긴 사슬(템플릿 month.md의 '한 달을 덮으며'와 같은 셈법)
   function monthStats(h, y, m) {
@@ -1683,7 +1771,8 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     const days = new Date(mo.y, mo.m + 1, 0).getDate();
     mo.sel = Math.min(Math.max(1, mo.sel), days);
     $("#moLabel").textContent = mo.y + "년 " + (mo.m + 1) + "월";
-    $("#moPrev").disabled = idx <= nowIdx - DEMO_BACK;
+    const first = firstKey();
+    $("#moPrev").disabled = idx <= monthIndex(+first.slice(0, 4), +first.slice(5, 7) - 1);
     $("#moNext").disabled = idx >= nowIdx;
     if (mo.filter !== "all" && !state.habits.some((h) => h.uid === mo.filter)) mo.filter = "all";
     renderFilter();
@@ -1787,6 +1876,15 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
       p.textContent = "다음 날 다시 섰어요: " + back.join(", ");
       box.append(p);
     }
+    const rec = db.days[keyOf(d)];
+    const notes = rec && rec.notes && typeof rec.notes === "object" ? rec.notes : {};
+    [["q1", "가장 나다웠던 순간"], ["diary", "한 줄 일기"]].forEach((pair) => {
+      if (typeof notes[pair[0]] !== "string" || !notes[pair[0]]) return;
+      const p = document.createElement("p");
+      p.className = "mo-detail-note";
+      p.textContent = pair[1] + ": " + notes[pair[0]];
+      box.append(p);
+    });
   }
   function renderStats() {
     const ul = $("#moStats");
@@ -1830,7 +1928,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     mo.sel = mo.y === t0.getFullYear() && mo.m === t0.getMonth() ? t0.getDate() : new Date(mo.y, mo.m + 1, 0).getDate();
     renderMonth(true);
     haptic("selection");
-    log(dir < 0 ? "지난달" : "다음 달", mo.y + "년 " + (mo.m + 1) + "월 · 한 달의 벽을 한 장 넘김 (지난 기록은 시연용)", spec.lay, "selection");
+    log(dir < 0 ? "지난달" : "다음 달", mo.y + "년 " + (mo.m + 1) + "월 · 한 달의 벽을 한 장 넘김", spec.lay, "selection");
   }
   $("#moPrev").addEventListener("click", () => shiftMonth(-1));
   $("#moNext").addEventListener("click", () => shiftMonth(1));
@@ -1897,7 +1995,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     if (withLog) log("시간대 바뀜", todName[tod] + " · 사그라다 파밀리아처럼 시간에 따라 빛의 색이 바뀜", spec.sky, "none");
   }
   function applyMood(withLog) {
-    screenEl.dataset.mood = state.mood;
+    screenEl.dataset.mood = state.mood || "none";
     $$(".mood button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mood === state.mood)));
     if (withLog) {
       haptic("selection");
@@ -2113,6 +2211,10 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     }
   }
   $("#openEdit").addEventListener("click", (e) => openEdit({ from: "day", opener: e.currentTarget }));
+  $("#addFirst").addEventListener("click", (e) => {
+    openEdit({ from: "day", opener: e.currentTarget });
+    if (!draft.habits.length) $("#editAdd").click();
+  });
   $("#rtEdit").addEventListener("click", (e) => openEdit({ from: "routine", opener: e.currentTarget }));
   $("#edit-identity").addEventListener("input", (e) => { if (draft) draft.identity = e.target.value; });
   $("#editAdd").addEventListener("click", () => {
@@ -2123,12 +2225,6 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     showEditMsg("");
     const input = document.getElementById("name-" + h.uid);
     if (input) input.focus();
-  });
-  $("#editExample").addEventListener("click", () => {
-    draft = { identity: EXAMPLE_IDENTITY, habits: exampleHabits().map(toDraft) };
-    $("#edit-identity").value = draft.identity;
-    renderEditList();
-    showEditMsg("예시 습관을 불러왔어요. 저장을 누르면 적용돼요.");
   });
   function returnFocus(back) {
     const opener = state.editOpener;
@@ -2150,11 +2246,6 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
       afterText: h.afterMode === "text" ? (h.afterText || "").trim().slice(0, 24) : "",
       motif: Number.isInteger(h.motif) ? h.motif : -1, since: h.since || "",
     }));
-    if (!habits.length) {
-      showEditMsg("습관이 하나 이상 있어야 해요. '습관 추가'를 눌러 주세요.");
-      $("#editAdd").focus();
-      return;
-    }
     const emptyIndex = habits.findIndex((h) => !h.name);
     if (emptyIndex >= 0) {
       showEditMsg((emptyIndex + 1) + "번 습관의 이름이 비어 있어요. 이름을 적거나 그 습관을 삭제해 주세요.");
@@ -2170,10 +2261,8 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     const nextToday = {};
     habits.forEach((h) => { nextToday[h.uid] = state.today[h.uid] || "empty"; });
     state.today = nextToday;
-    pickMissed();
     saveToday();
     draft = null;
-    persist();
     rebuildDay();
     checkAllDone(true);
     // 가운데 문장이 바뀌었으면 그 문장이 자리 잡는 장면을 보도록 오늘 페이지로 돌아간다
@@ -2189,6 +2278,63 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
       log("가운데 문장", "새 문장이 링 한가운데에 자리 잡음, 신전의 성소처럼(설계서 3.1절)", spec.enshrine, "none");
     }
   }
+  const dataMsg = $("#dataMsg");
+  const dataNotice = {
+    exported: "백업 파일을 저장했어요.",
+    "export-failed": "백업 파일을 저장하지 못했어요. 다른 곳에 저장해 보세요.",
+    "import-failed": "백업 파일을 읽지 못했어요.",
+  };
+  window.habitlogDataMsg = (code) => { dataMsg.textContent = dataNotice[code] || ""; };
+  $("#dataExport").addEventListener("click", () => {
+    saveDb();
+    const name = "habitlog-backup-" + dayKeyNow + ".json";
+    const text = JSON.stringify(db, null, 1);
+    if (NATIVE && NATIVE.exportData) { NATIVE.exportData(name, text); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    dataMsg.textContent = "백업 파일을 내려받았어요.";
+  });
+  $("#dataImport").addEventListener("click", () => {
+    dataMsg.textContent = "";
+    if (NATIVE && NATIVE.importData) { NATIVE.importData(); return; }
+    $("#dataFile").value = "";
+    $("#dataFile").click();
+  });
+  $("#dataFile").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => window.habitlogImport(String(reader.result || ""));
+    reader.onerror = () => window.habitlogDataMsg("import-failed");
+    reader.readAsText(file);
+  });
+  // 백업 파일의 기록으로 바꾼다. 바꾸기 전 기록은 따로 한 벌 남겨 둔다
+  window.habitlogImport = (text) => {
+    let data = null;
+    try { data = JSON.parse(text); } catch (e) { data = null; }
+    if (!data || typeof data !== "object" || !Array.isArray(data.habits) || !data.days || typeof data.days !== "object") {
+      dataMsg.textContent = "HabitLog 백업 파일이 아니에요.";
+      return;
+    }
+    saveDb();
+    keepCopy("before-import", JSON.stringify(db));
+    db = cleanDb(data);
+    state.identity = db.identity;
+    state.habits = db.habits;
+    saveDb();
+    reloadDay();
+    draft = { identity: state.identity, habits: state.habits.map(toDraft) };
+    $("#edit-identity").value = draft.identity;
+    renderEditList();
+    showEditMsg("");
+    dataMsg.textContent = "백업을 불러왔어요. 습관 " + state.habits.length + "개, 기록한 날 " + Object.keys(db.days).length + "일.";
+    dataMsg.scrollIntoView({ block: "center" });
+  };
   $("#editSave").addEventListener("click", saveEdit);
   $("#editSaveBottom").addEventListener("click", saveEdit);
 
@@ -2242,6 +2388,9 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     });
     updateAll();
     saveToday();
+    saveNotes();
+    dayRec(dayKeyNow, true).closed = true;
+    saveDb();
     const moment = $("#ev-q1").value.trim();
     const diary = $("#ev-diary").value.trim();
     $("#nightMoment").textContent = moment || "오늘은 비워 두었어요. 그래도 괜찮아요.";
@@ -2277,7 +2426,32 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     revealTop("day");
     log("하루 화면으로", "문턱을 다시 넘어 낮의 빛으로", spec.threshold, "none");
   });
+  const NOTE_FIELDS = { q1: "#ev-q1", q2: "#ev-q2", q3: "#ev-q3", q4: "#ev-q4", diary: "#ev-diary" };
+  let noteTimer = null;
+  function saveNotes() {
+    clearTimeout(noteTimer);
+    noteTimer = null;
+    const notes = {};
+    Object.keys(NOTE_FIELDS).forEach((k) => { const v = $(NOTE_FIELDS[k]).value.trim(); if (v) notes[k] = v; });
+    if ($("#ev-prep").checked) notes.prep = true;
+    const rec = dayRec(dayKeyNow, Object.keys(notes).length > 0);
+    if (!rec) return;
+    rec.notes = notes;
+    saveDb();
+  }
+  function fillNotes() {
+    const rec = db.days[dayKeyNow];
+    const notes = rec && rec.notes && typeof rec.notes === "object" ? rec.notes : {};
+    Object.keys(NOTE_FIELDS).forEach((k) => { $(NOTE_FIELDS[k]).value = typeof notes[k] === "string" ? notes[k] : ""; });
+    $("#ev-prep").checked = !!notes.prep;
+    $("#prepVisual").classList.toggle("done", !!notes.prep);
+  }
+  Object.keys(NOTE_FIELDS).forEach((k) => $(NOTE_FIELDS[k]).addEventListener("input", () => {
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(saveNotes, 400);
+  }));
   $("#ev-prep").addEventListener("change", (e) => {
+    saveNotes();
     $("#prepVisual").classList.toggle("done", e.target.checked);
     if (e.target.checked) {
       haptic("light");
@@ -2290,12 +2464,6 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     state.tod = r.value;
     applyTod(true);
   }));
-  $("#optMissed").addEventListener("change", (e) => {
-    state.showMissed = e.target.checked;
-    updateAll();
-    if (state.view === "month") renderMonth(false);
-    log("시연 설정", "어제 놓친 습관 " + (state.showMissed ? "보이기" : "숨기기"), 0, "none");
-  });
   function applyReduce() { screenEl.classList.toggle("reduce", state.reduce); }
   $("#optReduce").addEventListener("change", (e) => {
     state.reduce = e.target.checked;
@@ -2307,29 +2475,41 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     if (state.sound) sounds.vote();
     log("소리", state.sound ? "켬 · 순간의 무게에 따라 소리의 길이가 달라짐" : "끔", 0, "none");
   });
-  function resetToday() {
-    state.today = freshToday();
-    state.mood = "partly";
-    state.oculusShown = false;
+  function showToday() {
     state.oculusPending = false;
-    ["#ev-q1", "#ev-q2", "#ev-q3", "#ev-q4", "#ev-diary"].forEach((sel) => { $(sel).value = ""; });
-    $("#ev-prep").checked = false;
-    $("#prepVisual").classList.remove("done");
-    draft = null;
     screenEl.dataset.mode = "day";
     showView("day");
     rebuildDay();
     checkAllDone(true);
     applyMood(false);
     views.day.scrollTop = 0;
-    saveToday();
-    log("오늘 기록 처음으로", "습관 목록은 그대로 두고 오늘만 다시 시작", 0, "none");
   }
-  $("#resetAll").addEventListener("click", resetToday);
-  $("#restart").addEventListener("click", resetToday);
+  function reloadDay() {
+    loadToday();
+    fillNotes();
+    $("#dateLabel").textContent = fmtDay.format(todayDate());
+    if (state.view === "edit") { rebuildDay(); checkAllDone(true); applyMood(false); }
+    else showToday();
+  }
+  // 시연 패널(웹에서만 보임): 오늘 날짜의 기록만 지우고 다시 시작한다
+  $("#resetAll").addEventListener("click", () => {
+    delete db.days[dayKeyNow];
+    saveDb();
+    draft = null;
+    reloadDay();
+    showToday();
+    log("오늘 기록 처음으로", "습관 목록은 그대로 두고 오늘만 다시 시작", 0, "none");
+  });
+  // 하루를 덮은 뒤에는 기록을 그대로 두고 오늘 화면으로 돌아간다
+  $("#restart").addEventListener("click", () => {
+    showToday();
+    revealTop("day");
+    log("하루 화면으로", "덮은 하루의 기록은 그대로 남음", spec.threshold, "none");
+  });
 
   /* ── 시작 ── */
-  $("#dateLabel").textContent = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "long" }).format(new Date());
+  $("#dateLabel").textContent = fmtDay.format(todayDate());
+  fillNotes();
   $("#optReduce").checked = state.reduce;
   applyReduce();
   showView("day");
@@ -2340,16 +2520,23 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     screenEl.classList.add("opening");
     setTimeout(() => screenEl.classList.remove("opening"), spec.open + 50);
   }
-  // 날짜가 바뀌면(앱을 켜 둔 채 자정을 넘기면) 새 하루로 시작한다
-  let dayKeyNow = keyOf(todayDate());
+  // 날짜가 바뀌면(앱을 켜 둔 채 자정을 넘기면) 어제 기록은 어제 칸에 남기고 새 하루로 시작한다
   function checkRollover() {
     const k = keyOf(todayDate());
     if (k === dayKeyNow) return;
+    if (noteTimer) saveNotes();
     dayKeyNow = k;
-    if (APP) resetToday();
+    reloadDay();
+    if (state.view === "month") renderMonth(false);
   }
   setInterval(() => { if (state.tod === "auto") applyTod(false); checkRollover(); }, 30000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (state.tod === "auto") applyTod(false); checkRollover(); } });
+  document.addEventListener("visibilitychange", () => {
+    // 앱이 뒤로 가면 적던 저녁 기록을 바로 저장한다
+    if (document.hidden) { if (noteTimer) saveNotes(); return; }
+    if (state.tod === "auto") applyTod(false);
+    checkRollover();
+  });
+  window.addEventListener("pagehide", () => { if (noteTimer) saveNotes(); });
 
   // 안드로이드 뒤로 가기: 열린 화면을 닫고 오늘로 돌아온다. 오늘 화면이면 앱이 닫히게 둔다
   window.habitlogBack = () => {
