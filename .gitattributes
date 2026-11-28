@@ -1,0 +1,7 @@
+# Gradle 래퍼 스크립트: 유닉스용은 LF, 윈도용은 CRLF로 받는다
+android/gradlew text eol=lf
+*.bat text eol=crlf
+
+# 바이너리
+*.jar binary
+*.apk binary

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 낮 시간대 화면 색. 실행 뒤에는 페이지가 시간대에 맞춰 막대 색을 바꾼다 -->
+    <color name="screen_bg">#F7F9FB</color>
+    <color name="bar_status">#E3ECF4</color>
+    <color name="bar_nav">#FFFFFF</color>
+</resources>

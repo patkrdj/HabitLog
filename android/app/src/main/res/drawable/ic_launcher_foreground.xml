@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 하루의 링: 세 습관 가운데 두 칸이 채워진 판테온의 링과, 링 둘레를 도는 해 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#2F5E9E"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:pathData="M58.16,34.44 A20,20 0 0,1 73.02,60.18" />
+    <path
+        android:strokeColor="#2F5E9E"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:pathData="M68.86,67.38 A20,20 0 0,1 39.14,67.38" />
+    <path
+        android:strokeColor="#B8C6D8"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:pathData="M34.98,60.18 A20,20 0 0,1 49.84,34.44" />
+    <path
+        android:fillColor="#2F5E9E"
+        android:pathData="M50,54 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <path
+        android:fillColor="#F0B03C"
+        android:pathData="M71.36,33.14 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+</vector>
