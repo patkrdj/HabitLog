@@ -294,6 +294,74 @@ h1 { margin: 0; font-family: var(--font-voice); font-weight: 700; font-size: cla
 .ev-note { margin: 0; text-align: center; font: 12px/1.5 var(--font-ui); color: var(--text-soft); }
 
 .view-night { justify-content: center; gap: 18px; text-align: center; }
+
+/* 한 주 돌아보기: 일곱 기둥이 늘어선 회랑 */
+.wk-flag { margin: 6px 0 0; justify-self: start; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; padding: 6px 12px 6px 10px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--text); font: 13px/1.4 var(--font-ui); }
+.wk-flag::before { content: ""; flex: none; width: 10px; height: 12px; background: var(--accent); clip-path: polygon(0 0, 100% 35%, 0 70%); }
+.wk-flag-kicker { flex: none; font-weight: 600; color: var(--text-soft); }
+.wk-flag-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.week-card { margin-top: 12px; }
+#moWeek { align-self: stretch; }
+.month-card { margin-top: 12px; }
+.mo-actions { display: grid; gap: 8px; }
+/* 새 달 열기와 한 달 덮기 */
+.mf-panels { flex: 1; display: grid; align-content: start; }
+.mf-panel { display: grid; gap: 8px; }
+.mf-panel > textarea, .mf-panel > input[type="text"] { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--card-line); background: var(--surface); color: var(--text); font: 16px/1.7 var(--font-voice); }
+.mf-panel > textarea { min-height: 120px; resize: vertical; }
+.mf-wall { margin-top: 4px; }
+.mf-wall .mo-day { cursor: default; }
+.mf-habits { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mf-habits li { display: grid; gap: 2px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--card-line); background: var(--surface); font: 14px/1.5 var(--font-ui); color: var(--text-soft); }
+.mf-habits .nm { font: 600 15px/1.35 var(--font-ui); color: var(--text); }
+.mf-habits .meta { font: 12px/1.4 var(--font-ui); color: var(--text-soft); }
+/* 한 해의 벽: 열두 칸, 하루 한 점. 덮은 달은 테두리가 서고, 막 덮은 달은 크게 들어와 제자리에 앉는다 */
+.yw { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.yw-cell { position: relative; display: grid; gap: 5px; padding: 8px; border-radius: 12px; border: 1px solid var(--card-line); background: var(--surface); opacity: 0.6; }
+.yw-cell.closed { opacity: 1; border-color: var(--accent); }
+.yw-label { font: 600 11px/1 var(--font-ui); color: var(--text-soft); }
+.yw-dots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.yw-dot { aspect-ratio: 1; border-radius: 50%; background: var(--accent); }
+.yw-dot.none { background: var(--track); opacity: 0.6; }
+.yw-dot.blank { background: transparent; }
+.yw-cell.settle { z-index: 1; animation: ywSettle 950ms cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes ywSettle { 0% { transform: scale(2.4); opacity: 0; box-shadow: 0 0 0 0 var(--glow); } 55% { opacity: 1; box-shadow: 0 0 18px 6px var(--glow); } 100% { transform: none; opacity: 1; box-shadow: 0 0 0 0 transparent; } }
+.wk-panels { flex: 1; display: grid; align-content: start; }
+.wk-panel { display: grid; gap: 8px; }
+.wk-panel textarea, .wk-panel input[type="text"] { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--card-line); background: var(--surface); color: var(--text); font: 16px/1.7 var(--font-voice); }
+.wk-panel textarea { min-height: 120px; resize: vertical; }
+.wk-panel select { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--card-line); background: var(--surface); color: var(--text); font: 16px/1.4 var(--font-ui); }
+.wk-gap { margin-top: 10px; }
+.wk-label { margin-top: 4px; font: 500 12px/1.4 var(--font-ui); color: var(--text-soft); }
+.wk-cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 14px 10px 10px; border-radius: 18px; border: 1px solid var(--card-line); background: var(--surface); }
+.wk-col { display: grid; justify-items: center; gap: 12px 4px; min-width: 0; }
+.wk-stage { position: relative; width: 100%; height: 120px; display: flex; align-items: flex-end; justify-content: center; border-bottom: 2px solid var(--track); }
+.wk-pillar { width: 62%; border-radius: 8px 8px 2px 2px; background: var(--accent); }
+.wk-arch { width: 62%; height: 56%; border: 2px solid var(--text-soft); border-bottom: 0; border-radius: 999px 999px 0 0; opacity: 0.7; }
+.wk-rest { width: 62%; height: 6px; border-radius: 3px; background: var(--accent-soft); }
+.wk-future { width: 62%; height: 40%; border: 1px dashed var(--card-line); border-bottom: 0; border-radius: 8px 8px 0 0; }
+.wk-day { font: 600 12px/1 var(--font-ui); color: var(--text-soft); }
+.wk-col.today .wk-day { color: var(--accent); }
+.wk-num { min-height: 11px; font: 500 11px/1 var(--font-data); color: var(--text-soft); font-variant-numeric: tabular-nums; }
+.wk-col.flag .wk-stage::after { content: ""; position: absolute; bottom: -8px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--accent); }
+.wk-check { margin: 0; font: 13px/1.5 var(--font-ui); color: var(--text-soft); }
+.wk-cols.lit :is(.wk-pillar, .wk-arch, .wk-rest) { animation: wkLit 700ms ease-out both; animation-delay: calc(var(--i) * 80ms); }
+@keyframes wkLit { 0% { filter: brightness(1); box-shadow: 0 0 0 0 var(--glow); } 50% { filter: brightness(1.35); box-shadow: 0 0 14px 4px var(--glow); } 100% { filter: brightness(1); box-shadow: 0 0 0 0 transparent; } }
+.wk-levels { display: grid; gap: 10px; }
+.wk-level { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--card-line); background: var(--surface); }
+.wk-level-head { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 15px/1.4 var(--font-ui); }
+.wk-level-stat { flex: none; font: 500 12px/1.4 var(--font-data); color: var(--text-soft); font-variant-numeric: tabular-nums; }
+.wk-tip { margin: 0; font: 13px/1.5 var(--font-ui); color: var(--text-soft); }
+.wk-tip:empty { display: none; }
+.wk-fix { display: grid; gap: 8px; }
+.wk-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.wk-card { position: relative; display: grid; align-content: start; gap: 4px; min-height: 96px; padding: 12px; border-radius: 14px; border: 1px solid var(--card-line); background: var(--surface); color: var(--text); cursor: pointer; }
+.wk-card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.wk-card.on { border-color: var(--accent); background: var(--accent-soft); }
+.wk-card:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wk-card-t { font: 700 15px/1.35 var(--font-voice); }
+.wk-card-s { font: 12px/1.45 var(--font-ui); color: var(--text-soft); }
+.wk-done-exp { margin: 4px 0 0; font: 700 18px/1.5 var(--font-voice); text-wrap: balance; overflow-wrap: anywhere; }
 .night-kicker { margin: 0; font: 500 13px/1.4 var(--font-ui); color: var(--text-soft); }
 .night-moment { margin: 0; font: 700 22px/1.55 var(--font-voice); text-wrap: balance; overflow-wrap: anywhere; }
 .night-diary { margin: 0; font: 16px/1.7 var(--font-voice); color: var(--text-soft); overflow-wrap: anywhere; }
@@ -502,6 +570,7 @@ h1 { margin: 0; font-family: var(--font-voice); font-weight: 700; font-size: cla
 .screen .law summary:active { background: var(--accent-soft); }
 .screen.reduce :is(.primary, .ghost, .icon-btn, .del-btn, .add-btn, .habit-half, .mo-chip, .close-opts label, .mood button, .record-card .go, .prep, .habit, .rt-node, .mo-day):active { scale: none; opacity: 0.75; }
 .screen.reduce .tab:active svg { scale: none; }
+.screen.reduce .wk-cols.lit :is(.wk-pillar, .wk-arch, .wk-rest) { animation: none; }
 /* 포커스 표시도 브라우저의 파란 테두리 대신 화면의 색을 따르고, 입력 칸은 테두리로 보여 준다 */
 .screen :focus-visible { outline-color: var(--accent); }
 .screen :is(input[type="text"], textarea, select):focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -596,6 +665,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
             <header class="day-head">
               <p class="date" id="dateLabel">오늘</p>
               <p class="greet" id="greet">좋은 하루예요</p>
+              <p class="wk-flag" id="wkFlag" hidden><span class="wk-flag-kicker">이번 주 실험</span><span class="wk-flag-text" id="wkFlagText"></span></p>
               <div class="mood" role="group" aria-label="마음 날씨, 하나만 고르기">
                 <button type="button" data-mood="clear" aria-label="맑음" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg></button>
                 <button type="button" data-mood="partly" aria-label="조금 흐림" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 2.8v1.4M2.8 8.5h1.4M4.5 4.5l1 1M12.5 4.5l-1 1"/><path d="M8.6 19.5h8.6a3.4 3.4 0 0 0 .4-6.8 4.7 4.7 0 0 0-9-.6 3.7 3.7 0 0 0 0 7.4z"/></svg></button>
@@ -634,6 +704,23 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
               <p class="t" id="recordTitle">오늘의 기록</p>
               <p class="s">저녁에 3분이면 충분해요. 빈칸은 비워 둬도 괜찮아요.</p>
               <button type="button" class="go" id="openEvening" aria-describedby="recordTitle">기록 시작</button>
+            </div>
+            <!-- 일요일에는 이번 주, 월요일에는 지난주를 돌아보자고 띄운다(설계서 3.3절 '일요일 저녁') -->
+            <div class="record-card week-card" id="weekCard" hidden>
+              <p class="t" id="weekCardTitle">한 주 돌아보기</p>
+              <p class="s" id="weekCardText"></p>
+              <button type="button" class="go" id="openWeek" aria-describedby="weekCardTitle">돌아보기 시작</button>
+            </div>
+            <!-- 말일과 다음 달 1–3일에는 한 달 덮기, 1–3일에는 새 달 열기(설계서 3.4절) -->
+            <div class="record-card month-card" id="monthCloseCard" hidden>
+              <p class="t" id="mclCardTitle">한 달 덮기</p>
+              <p class="s" id="mclCardText"></p>
+              <button type="button" class="go" id="openMonthClose" aria-describedby="mclCardTitle">덮기 시작</button>
+            </div>
+            <div class="record-card month-card" id="monthOpenCard" hidden>
+              <p class="t" id="mopCardTitle">새 달 열기</p>
+              <p class="s" id="mopCardText"></p>
+              <button type="button" class="go" id="openMonthOpen" aria-describedby="mopCardTitle">새 벽 보기</button>
             </div>
           </section>
 
@@ -717,12 +804,17 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
             <div class="mo-grid" id="moGrid" role="group" aria-labelledby="moLabel"></div>
             <ul class="mo-states" id="moStates" aria-label="타일 읽는 법"></ul>
             <section class="mo-detail" id="moDetail" aria-live="polite" aria-label="고른 날의 기록"></section>
+            <button type="button" class="ghost" id="moWeek">이 주 돌아보기</button>
             <section class="pr-block" aria-labelledby="mo-sum">
               <h3 id="mo-sum">이달의 숫자</h3>
               <p class="mo-total" id="moTotal"></p>
               <ul class="mo-stats" id="moStats"></ul>
               <p class="pr-note">●와 ◐는 모두 한 표예요. 쉬는 날(–)은 세지 않고 사슬도 끊지 않아요. 아직 끝나지 않은 오늘의 ○는 빼고 셌어요.</p>
             </section>
+            <div class="mo-actions">
+              <button type="button" class="ghost" id="moOpen">이달 열기</button>
+              <button type="button" class="ghost" id="moClose">이달 덮기</button>
+            </div>
             <p class="pr-source">날마다 체크한 기록이 쌓여 한 달의 무늬가 돼요. 앱 연출 설계 2.4·3.4절의 '알함브라의 벽'과 습관 원리 정리 5-4(습관 추적)를 따랐어요.</p>
           </section>
 
@@ -894,6 +986,175 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
             <p class="ev-note">빈칸은 비워 둬도 괜찮아요.</p>
           </section>
 
+          <!-- 한 주 돌아보기: 회랑을 걷는 산책(설계서 3.3절, 템플릿 week.md) -->
+          <section class="view view-week" id="viewWeek" aria-labelledby="wkTitle" hidden>
+            <div class="ev-top">
+              <button type="button" class="ghost" id="wkBack">나가기</button>
+              <span class="ev-count" id="wkCount">1 / 7</span>
+            </div>
+            <div>
+              <p class="pr-kicker" id="wkRange"></p>
+              <h2 class="ev-title" id="wkTitle" tabindex="-1">한 주 돌아보기</h2>
+            </div>
+            <div class="wk-panels">
+              <div class="wk-panel" data-step="0">
+                <p class="ev-q">이번 주의 회랑</p>
+                <p class="ev-hint">기둥 하나가 하루예요. 채운 습관이 많을수록 높고, ✕만 있던 날은 빈 아치로 남아요.</p>
+                <div class="wk-cols" id="wkCols" role="img"></div>
+                <p class="wk-check" id="wkCheck"></p>
+              </div>
+              <div class="wk-panel" data-step="1" hidden>
+                <label class="ev-q" for="wk-good">잘된 것</label>
+                <p class="ev-hint">이번 주에 잘 굴러간 습관, 순간, 방법.</p>
+                <textarea id="wk-good" rows="4"></textarea>
+              </div>
+              <div class="wk-panel" data-step="2" hidden>
+                <label class="ev-q" for="wk-bad">잘 안된 것</label>
+                <p class="ev-hint">막혔던 때와 그 까닭. 나를 탓하지 않고 적어요.</p>
+                <textarea id="wk-bad" rows="4"></textarea>
+              </div>
+              <div class="wk-panel" data-step="3" hidden>
+                <label class="ev-q" for="wk-learned">배운 것</label>
+                <p class="ev-hint">다음 주에 가져갈 한 가지.</p>
+                <textarea id="wk-learned" rows="4"></textarea>
+              </div>
+              <div class="wk-panel" data-step="4" hidden>
+                <p class="ev-q">난이도 점검</p>
+                <p class="ev-hint">동기는 너무 쉽지도, 너무 어렵지도 않을 때 가장 높아요(골디락스 법칙).</p>
+                <div class="wk-levels" id="wkLevels"></div>
+              </div>
+              <div class="wk-panel" data-step="5" hidden>
+                <p class="ev-q">막힌 습관 처방</p>
+                <p class="ev-hint">막혔던 습관 하나를 골라, 네 법칙 중 어디가 막혔는지 보고 바꿀 한 가지를 정해요.</p>
+                <p class="ev-hint" id="wkFixEmpty" hidden>아직 습관이 없어요.</p>
+                <div class="wk-fix" id="wkFixBody">
+                  <label class="wk-label" for="wk-fix-habit">막힌 습관</label>
+                  <select id="wk-fix-habit"></select>
+                  <div class="wk-cards" id="wkCards" role="radiogroup" aria-label="어디가 막혔나"></div>
+                  <label class="wk-label" for="wk-fix-change">바꿀 한 가지</label>
+                  <input type="text" id="wk-fix-change" maxlength="60" autocomplete="off" placeholder="예: 운동복을 전날 밤 의자에 꺼내 두기">
+                </div>
+              </div>
+              <div class="wk-panel" data-step="6" hidden>
+                <label class="ev-q" for="wk-exp">다음 주에 해 볼 실험 하나</label>
+                <p class="ev-hint">적어 두면 다음 주 오늘 화면 맨 위에 작은 깃발로 걸려요.</p>
+                <input type="text" id="wk-exp" maxlength="60" autocomplete="off">
+                <label class="ev-q wk-gap" for="wk-note">이번 주의 나에게 (선택)</label>
+                <textarea id="wk-note" rows="3"></textarea>
+              </div>
+              <div class="wk-panel" data-step="7" hidden>
+                <p class="ev-q">회랑 끝까지 걸었어요</p>
+                <div class="wk-cols" id="wkDoneCols" role="img"></div>
+                <p class="wk-done-exp" id="wkDoneExp"></p>
+                <p class="ev-hint">적은 답은 이 주에 남고, 달력 탭에서 언제든 다시 볼 수 있어요.</p>
+              </div>
+            </div>
+            <div class="ev-actions">
+              <button type="button" class="ghost" id="wkSkip">건너뛰기</button>
+              <button type="button" class="primary" id="wkNext">다음</button>
+            </div>
+            <p class="ev-note" id="wkNote">빈칸은 비워 둬도 괜찮아요.</p>
+          </section>
+
+          <!-- 새 달 열기: 비어 있는 새 벽, 이번 달의 문장, 이달의 습관(설계서 3.4절 '1일: 새 벽') -->
+          <section class="view view-mflow" id="viewMonthOpen" aria-labelledby="mopTitle" hidden>
+            <div class="ev-top">
+              <button type="button" class="ghost" id="mopBack">나가기</button>
+              <span class="ev-count" id="mopCount">1 / 3</span>
+            </div>
+            <div>
+              <p class="pr-kicker" id="mopKicker"></p>
+              <h2 class="ev-title" id="mopTitle" tabindex="-1">새 달 열기</h2>
+            </div>
+            <div class="mf-panels">
+              <div class="mf-panel mop-panel" data-step="0">
+                <p class="ev-q">새 벽</p>
+                <p class="ev-hint">비어 있는 새 벽이에요. 타일의 밑그림만 희미하게 보여요. 새 달은 다시 시작하기 좋은 때예요.</p>
+                <div class="mf-wall" id="mopWall"></div>
+              </div>
+              <div class="mf-panel mop-panel" data-step="1" hidden>
+                <label class="ev-q" for="mop-identity">이번 달의 나는</label>
+                <p class="ev-hint">링 가운데에 놓일 문장이에요. 지난달 그대로여도 좋아요.</p>
+                <div class="identity-field"><span>나는</span><input type="text" id="mop-identity" maxlength="30" autocomplete="off" placeholder="몸과 마음을 돌보는"><span>사람이다</span></div>
+              </div>
+              <div class="mf-panel mop-panel" data-step="2" hidden>
+                <p class="ev-q">이달의 습관</p>
+                <p class="ev-hint">이번 달에 지킬 습관이에요. 바꾸고 싶으면 '습관 편집'을 눌러요.</p>
+                <ul class="mf-habits" id="mopHabits"></ul>
+                <button type="button" class="ghost" id="mopEdit">새 달을 열고 습관 편집</button>
+              </div>
+            </div>
+            <div class="ev-actions">
+              <button type="button" class="ghost" id="mopSkip">건너뛰기</button>
+              <button type="button" class="primary" id="mopNext">다음</button>
+            </div>
+          </section>
+
+          <!-- 한 달 덮기: 이달의 무늬와 '한 달을 덮으며'(템플릿 month.md), 다 쓰면 한 해의 벽 한 칸으로(설계서 3.4절 '말일') -->
+          <section class="view view-mflow" id="viewMonthClose" aria-labelledby="mclTitle" hidden>
+            <div class="ev-top">
+              <button type="button" class="ghost" id="mclBack">나가기</button>
+              <span class="ev-count" id="mclCount">1 / 7</span>
+            </div>
+            <div>
+              <p class="pr-kicker" id="mclKicker"></p>
+              <h2 class="ev-title" id="mclTitle" tabindex="-1">한 달 덮기</h2>
+            </div>
+            <div class="mf-panels">
+              <div class="mf-panel mcl-panel" data-step="0">
+                <p class="ev-q">이달의 무늬</p>
+                <p class="ev-hint">한 달 동안 쌓인 무늬예요. 숫자는 무늬 아래에 작게 두었어요.</p>
+                <div class="mf-wall" id="mclWall"></div>
+                <p class="mo-total" id="mclTotal"></p>
+              </div>
+              <div class="mf-panel mcl-panel" data-step="1" hidden>
+                <label class="ev-q" for="mcl-good">잘된 것</label>
+                <p class="ev-hint">이번 달에 잘 굴러간 습관과 순간.</p>
+                <textarea id="mcl-good" rows="4"></textarea>
+              </div>
+              <div class="mf-panel mcl-panel" data-step="2" hidden>
+                <label class="ev-q" for="mcl-bad">잘 안된 것</label>
+                <p class="ev-hint">막혔던 때와 그 까닭. 나를 탓하지 않고 적어요.</p>
+                <textarea id="mcl-bad" rows="4"></textarea>
+              </div>
+              <div class="mf-panel mcl-panel" data-step="3" hidden>
+                <label class="ev-q" for="mcl-learned">배운 것</label>
+                <p class="ev-hint">다음 달에 가져갈 한 가지.</p>
+                <textarea id="mcl-learned" rows="4"></textarea>
+              </div>
+              <div class="mf-panel mcl-panel" data-step="4" hidden>
+                <label class="ev-q" for="mcl-unseen">숫자로는 안 보이는 변화</label>
+                <p class="ev-hint">기록에는 남지 않지만 달라진 것. 몸, 마음, 하루의 결.</p>
+                <textarea id="mcl-unseen" rows="4"></textarea>
+              </div>
+              <div class="mf-panel mcl-panel" data-step="5" hidden>
+                <p class="ev-q">다음 달에는</p>
+                <p class="ev-hint">하나씩만 적어도 충분해요.</p>
+                <label class="wk-label" for="mcl-keep">계속할 것</label>
+                <input type="text" id="mcl-keep" maxlength="60" autocomplete="off">
+                <label class="wk-label" for="mcl-change">바꿀 것</label>
+                <input type="text" id="mcl-change" maxlength="60" autocomplete="off">
+                <label class="wk-label" for="mcl-drop">뺄 것</label>
+                <input type="text" id="mcl-drop" maxlength="60" autocomplete="off">
+              </div>
+              <div class="mf-panel mcl-panel" data-step="6" hidden>
+                <label class="ev-q" for="mcl-note">다음 달의 나에게 (선택)</label>
+                <p class="ev-hint">한 달 뒤의 나에게 남기는 말.</p>
+                <textarea id="mcl-note" rows="4"></textarea>
+              </div>
+              <div class="mf-panel mcl-panel" data-step="7" hidden>
+                <p class="ev-q" id="mclDoneTitle">한 달을 덮었어요</p>
+                <div class="yw" id="mclYear" role="img"></div>
+                <p class="ev-hint">한 해의 벽에 한 칸이 놓였어요. 덮은 달은 달력 탭에서 언제든 다시 볼 수 있어요.</p>
+              </div>
+            </div>
+            <div class="ev-actions">
+              <button type="button" class="ghost" id="mclSkip">건너뛰기</button>
+              <button type="button" class="primary" id="mclNext">다음</button>
+            </div>
+            <p class="ev-note" id="mclNote">빈칸은 비워 둬도 괜찮아요.</p>
+          </section>
+
           <section class="view view-night" id="viewNight" aria-label="하루를 덮은 화면" hidden>
             <p class="night-kicker">오늘 가장 나다웠던 순간</p>
             <p class="night-moment" id="nightMoment"></p>
@@ -968,6 +1229,8 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
           <li>'달력' 탭에서는 한 달 동안 얼마나 지켰는지 타일 무늬로 봐요. 습관을 하나 고르면 그 습관만, 날짜를 누르면 그날의 기록이 보여요.</li>
           <li>'원칙' 탭에서 아토믹 해빗의 원칙과, 각 원칙이 이 앱의 어디에 쓰였는지 볼 수 있어요.</li>
           <li>'오늘의 기록'을 열면 저녁 모드로 바뀌고, 마지막에 하루를 덮어요.</li>
+          <li>일요일과 월요일에는 오늘 화면에 '한 주 돌아보기'가 나와요. '달력' 탭에서 날짜를 고르면 그 주를 돌아볼 수도 있어요. 정한 실험은 다음 주 오늘 화면 맨 위에 깃발로 걸려요.</li>
+          <li>매달 1–3일에는 '새 달 열기', 말일과 다음 달 1–3일에는 '한 달 덮기'가 나와요. 다 덮은 달은 한 해의 벽 한 칸으로 들어가요. '달력' 탭에서도 열고 덮을 수 있어요.</li>
         </ul>
       </section>
 
@@ -991,8 +1254,9 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   // 모든 기록을 담는 저장 칸. 형식이 바뀌면 SCHEMA를 올리고, 옛 형식을 읽어 옮기는 코드를 남긴다
   const STORE_KEY = "habitlog-data-v2";
   // 2: 날짜별 기록(0.2.0). 3: 습관마다 하는 요일(weekdays), 보관한 습관 목록(archived)(0.4.0).
-  // 2에서 3으로는 옮길 것이 없다. 요일이 없으면 매일 하는 습관이고, 보관 목록이 없으면 빈 목록이다
-  const SCHEMA = 3;
+  // 4: 한 주 돌아보기의 답(weeks, 그 주 월요일 날짜 칸)과 한 달 열기·덮기(months, "YYYY-MM" 칸)(0.5.0).
+  // 2에서 3, 3에서 4로는 옮길 것이 없다. 요일이 없으면 매일 하는 습관이고, 보관 목록과 주간·월간 답이 없으면 빈 칸이다
+  const SCHEMA = 4;
   // 0.1.x에서 쓰던 저장 칸(HabbitLog 시절 이름 포함). 새 저장 칸이 비어 있을 때 한 번만 읽어 옮긴다
   const OLD_STORE_KEYS = ["habitlog-prototype-v1", "habbitlog-prototype-v1"];
   const OLD_TODAY_KEYS = ["habitlog-today-v1", "habbitlog-today-v1"];
@@ -1017,6 +1281,9 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     edit: $("#viewEdit"),
     evening: $("#viewEvening"),
     night: $("#viewNight"),
+    week: $("#viewWeek"),
+    monthOpen: $("#viewMonthOpen"),
+    monthClose: $("#viewMonthClose"),
   };
   const tabs = { day: $("#tab-today"), routine: $("#tab-routine"), month: $("#tab-month"), principles: $("#tab-principles") };
   const panels = $$(".ev-panel");
@@ -1206,6 +1473,24 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
       });
     }
     out.days = days;
+    // 한 주 돌아보기의 답. 칸 이름은 그 주 월요일 날짜이고, 답 안의 모르는 칸은 그대로 둔다
+    const weeks = {};
+    if (out.weeks && typeof out.weeks === "object" && !Array.isArray(out.weeks)) {
+      Object.keys(out.weeks).forEach((k) => {
+        const w = out.weeks[k];
+        if (isDayKey(k) && w && typeof w === "object" && !Array.isArray(w)) weeks[k] = w;
+      });
+    }
+    out.weeks = weeks;
+    // 한 달 열기와 덮기. 칸 이름은 "YYYY-MM"이고, 답 안의 모르는 칸은 그대로 둔다
+    const months = {};
+    if (out.months && typeof out.months === "object" && !Array.isArray(out.months)) {
+      Object.keys(out.months).forEach((k) => {
+        const m = out.months[k];
+        if (/^\d{4}-\d{2}$/.test(k) && m && typeof m === "object" && !Array.isArray(m)) months[k] = m;
+      });
+    }
+    out.months = months;
     return out;
   }
   // 0.1.x는 습관 목록과 '오늘 하루'만 따로 저장했다. 예시 습관 그대로였다면 빈 상태로 시작한다
@@ -1315,6 +1600,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     checkAllDone(true);
     applyMood(false);
     if (state.view === "month") renderMonth(false);
+    if (state.view === "week" && wk.start) renderCorridor();
   }
   function dayRec(key, create) {
     if (!db.days[key] && create) db.days[key] = { s: {} };
@@ -1635,6 +1921,9 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   }
   function updateAll() { state.habits.forEach(updateRow); updateRing(); updateRoutine(); }
   function rebuildDay() {
+    renderWeekCard();
+    renderWeekFlag();
+    renderMonthCards();
     renderIdentity();
     buildRing();
     buildHabits();
@@ -2024,6 +2313,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     }
     renderDetail();
     renderStats();
+    updateMonthButtons();
   }
   function selectDay(day, focus) {
     mo.sel = day;
@@ -2040,6 +2330,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     box.innerHTML = "";
     const t0 = todayDate();
     const d = new Date(mo.y, mo.m, mo.sel);
+    updateWeekButton(d);
     const title = document.createElement("p");
     title.className = "mo-detail-date";
     title.textContent = fmtDay.format(d) + (keyOf(d) === keyOf(t0) ? " · 오늘" : "");
@@ -2797,6 +3088,649 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     }
   });
 
+  /* ── 한 주 돌아보기 (회랑을 걷는 산책, 설계서 3.3절) ──
+     월요일부터 일요일까지 일곱 기둥, 세 정류장(잘된 것·잘 안된 것·배운 것), 난이도 점검, 막힌 습관 처방, 다음 주 실험 하나.
+     답은 그 주 월요일 날짜 칸(db.weeks["YYYY-MM-DD"])에 적는다 */
+  const WEEK_LAWS = [
+    ["obvious", "분명했나?", "신호가 눈에 띄었나요? '언제·어디서'와 '무엇 다음에'를 더 또렷하게 정해 봐요."],
+    ["attractive", "매력적이었나?", "하고 싶었나요? 좋아하는 일과 묶거나, 하고 나서 얻는 것을 떠올려 봐요."],
+    ["easy", "쉬웠나?", "시작이 쉬웠나요? 2분 버전으로 줄이고, 필요한 것을 미리 꺼내 둬요."],
+    ["satisfying", "만족스러웠나?", "하고 나서 뿌듯했나요? 마치자마자 기록하고 작은 보상을 붙여 봐요."],
+  ];
+  const LEVELS = [["easy", "너무 쉬움"], ["right", "딱 좋음"], ["hard", "너무 어려움"]];
+  const WK_TEXT = { good: "#wk-good", bad: "#wk-bad", learned: "#wk-learned", experiment: "#wk-exp", note: "#wk-note" };
+  const wkPanels = $$(".wk-panel");
+  const WK_DONE = wkPanels.length - 1;
+  const fmtMD = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric" });
+  const wk = { start: "", step: 0, from: "day", timer: null };
+  const weekStartKey = (key) => shiftKey(key, -((dateOfKey(key).getDay() + 6) % 7));
+  const weekKeys = (start) => [0, 1, 2, 3, 4, 5, 6].map((i) => shiftKey(start, i));
+  const weekRange = (start) => fmtMD.format(dateOfKey(start)) + " – " + fmtMD.format(dateOfKey(shiftKey(start, 6)));
+  function weekRec(start, create) {
+    if (!db.weeks[start] && create) db.weeks[start] = {};
+    return db.weeks[start] || null;
+  }
+  // 그 주의 습관: 지금 쓰는 습관과, 그 주에 기록이 있는 보관한 습관
+  function weekHabitsOf(start) {
+    const keys = weekKeys(start);
+    return state.habits.concat((db.archived || []).filter((h) => keys.some((k) => recState(k, h.uid))));
+  }
+  // 하루 기둥: 채운 표(● 1, ◐ 0.5), 그날 할 수 있었던 습관 수, ✕ 수
+  function pillarOf(habits, key) {
+    const p = { key: key, votes: 0, possible: 0, miss: 0, future: key > dayKeyNow };
+    if (p.future) return p;
+    const d = dateOfKey(key);
+    habits.forEach((h) => {
+      const st = dayState(h, d);
+      if (st === null) return;
+      p.possible += 1;
+      if (st === "full") p.votes += 1;
+      else if (st === "half") p.votes += 0.5;
+      else if (st === "miss") p.miss += 1;
+    });
+    return p;
+  }
+  // 두 번 연속 ✕: 그 습관을 하는 날끼리 이어서 본다(월요일 바로 앞 날부터). 두 번째 ✕가 이번 주에 있는 것만 짚는다
+  function doubleMisses(habits, start) {
+    const keys = weekKeys(start).filter((k) => k <= dayKeyNow);
+    const found = [];
+    habits.forEach((h) => {
+      let prevKey = scheduledKey(h, start, -1);
+      let prev = prevKey ? dayState(h, dateOfKey(prevKey)) : null;
+      keys.forEach((k) => {
+        const st = dayState(h, dateOfKey(k));
+        if (st === null) return;
+        if (st === "miss" && prev === "miss") found.push({ h: h, first: prevKey, second: k });
+        prev = st;
+        prevKey = k;
+      });
+    });
+    return found;
+  }
+  function renderWeekCols(box, lit) {
+    const habits = weekHabitsOf(wk.start);
+    const pillars = weekKeys(wk.start).map((k) => pillarOf(habits, k));
+    const denom = Math.max(1, ...pillars.map((x) => x.possible));
+    const doubles = doubleMisses(habits, wk.start);
+    const flagged = new Set(doubles.map((x) => x.second));
+    box.innerHTML = "";
+    box.classList.remove("lit");
+    const words = [];
+    pillars.forEach((x, i) => {
+      const d = dateOfKey(x.key);
+      const col = document.createElement("div");
+      col.className = "wk-col";
+      col.style.setProperty("--i", String(i));
+      const stage = document.createElement("span");
+      stage.className = "wk-stage";
+      const shape = document.createElement("span");
+      let word;
+      if (x.future) { shape.className = "wk-future"; word = "아직 오지 않음"; }
+      else if (!x.votes && x.miss) { shape.className = "wk-arch"; word = "빈 아치"; }
+      else if (!x.possible) { shape.className = "wk-rest"; word = "할 습관 없음"; }
+      else {
+        shape.className = "wk-pillar";
+        shape.style.height = Math.max(6, Math.round((x.votes / denom) * 100)) + "%";
+        word = x.votes + "표";
+      }
+      stage.append(shape);
+      const day = document.createElement("span");
+      day.className = "wk-day"; day.textContent = WEEK[d.getDay()];
+      const num = document.createElement("span");
+      num.className = "wk-num";
+      num.textContent = x.future || !x.possible ? "" : (Number.isInteger(x.votes) ? x.votes : x.votes.toFixed(1)) + "/" + x.possible;
+      col.append(stage, day, num);
+      if (flagged.has(x.key)) col.classList.add("flag");
+      if (x.key === dayKeyNow) col.classList.add("today");
+      box.append(col);
+      words.push(WEEK[d.getDay()] + "요일 " + word);
+    });
+    box.setAttribute("aria-label", "일곱 기둥: " + words.join(", "));
+    if (lit && !state.reduce) { void box.offsetWidth; box.classList.add("lit"); }
+    return doubles;
+  }
+  // 첫 정류장: 일곱 기둥과 '두 번 연속 ✕' 점검(템플릿 week.md). 탓하지 않고 다음 차례를 가리킨다
+  function renderCorridor() {
+    const doubles = renderWeekCols($("#wkCols"), false);
+    const dayName = (key) => WEEK[dateOfKey(key).getDay()];
+    // 습관마다 묶어서 적는다. 예: "Read: 화·수, 수·목요일 두 번 연속 ✕"
+    const byHabit = new Map();
+    doubles.forEach((x) => {
+      if (!byHabit.has(x.h.uid)) byHabit.set(x.h.uid, { name: x.h.name, pairs: [] });
+      byHabit.get(x.h.uid).pairs.push(dayName(x.first) + "·" + dayName(x.second));
+    });
+    $("#wkCheck").textContent = doubles.length
+      ? Array.from(byHabit.values()).map((g) => g.name + ": " + g.pairs.join(", ") + "요일 두 번 연속 ✕").join(" / ")
+        + ". 탓할 일은 아니에요. 다음 차례엔 2분 버전으로라도 이어 가요."
+      : "두 번 연속 ✕가 없어요.";
+  }
+  // 이번 주의 기호 수. 오늘의 ○는 아직 끝나지 않아서 세지 않는다
+  function weekCounts(h) {
+    const c = { full: 0, half: 0, miss: 0, rest: 0, empty: 0 };
+    weekKeys(wk.start).forEach((k) => {
+      if (k > dayKeyNow) return;
+      const st = dayState(h, dateOfKey(k));
+      if (st === null || (st === "empty" && k === dayKeyNow)) return;
+      c[st] += 1;
+    });
+    return c;
+  }
+  // 2주 내내 2분 버전(◐)만 지킨 습관: 한 단계 올려 볼 때다(팁 4-6 '조금씩 늘린다')
+  function keptHalfTwoWeeks(h) {
+    const last = shiftKey(wk.start, 6);
+    const end = last < dayKeyNow ? last : dayKeyNow;
+    let n = 0;
+    for (let i = 0; i < 14; i++) {
+      const k = shiftKey(end, -i);
+      const st = dayState(h, dateOfKey(k));
+      if (st === null || (st === "empty" && k === dayKeyNow)) continue;
+      if (st !== "half") return false;
+      n += 1;
+    }
+    return n >= 4;
+  }
+  function levelTip(h, v) {
+    const parts = [];
+    if (v === "easy") parts.push("조금 늘려 볼까요? 한 번에 한 단계만 올려요.");
+    else if (v === "right") parts.push("딱 좋아요. 이대로 이어 가요.");
+    else if (v === "hard") parts.push(h.mini ? "2분 버전 '" + h.mini + "'부터 다시 시작해 볼까요? 시작이 습관이 되면 늘리기 쉬워요." : "2분 안에 끝나는 버전을 정해 볼까요? 습관 편집의 '2분 버전'에 적어요.");
+    if (keptHalfTwoWeeks(h)) parts.push("2주 내내 2분 버전을 지켰어요. 한 단계 올려 볼까요?");
+    return parts.join(" ");
+  }
+  function renderLevels() {
+    const box = $("#wkLevels");
+    box.innerHTML = "";
+    if (!state.habits.length) { box.textContent = "아직 습관이 없어요."; return; }
+    const rec = weekRec(wk.start, false) || {};
+    const levels = rec.level && typeof rec.level === "object" ? rec.level : {};
+    state.habits.forEach((h) => {
+      const row = document.createElement("div");
+      row.className = "wk-level";
+      const head = document.createElement("p");
+      head.className = "wk-level-head";
+      const nm = document.createElement("span");
+      nm.textContent = h.name;
+      const c = weekCounts(h);
+      const stat = document.createElement("span");
+      stat.className = "wk-level-stat";
+      stat.textContent = c.full + c.half + c.miss + c.rest ? "● " + c.full + " · ◐ " + c.half + " · ✕ " + c.miss : "이번 주 기록 없음";
+      head.append(nm, stat);
+      const opts = document.createElement("div");
+      opts.className = "close-opts";
+      opts.setAttribute("role", "radiogroup");
+      opts.setAttribute("aria-label", h.name + " 난이도");
+      const tip = document.createElement("p");
+      tip.className = "wk-tip";
+      LEVELS.forEach((pair) => {
+        const id = "lv-" + h.uid + "-" + pair[0];
+        const input = document.createElement("input");
+        input.type = "radio"; input.name = "lv-" + h.uid; input.id = id; input.value = pair[0];
+        input.checked = levels[h.uid] === pair[0];
+        input.addEventListener("change", () => {
+          const r = weekRec(wk.start, true);
+          if (!r.level || typeof r.level !== "object") r.level = {};
+          r.level[h.uid] = pair[0];
+          r.updated = new Date().toISOString();
+          saveDb();
+          tip.textContent = levelTip(h, pair[0]);
+          haptic("selection");
+        });
+        const label = document.createElement("label");
+        label.htmlFor = id; label.textContent = pair[1];
+        opts.append(input, label);
+      });
+      tip.textContent = levelTip(h, levels[h.uid]);
+      row.append(head, opts, tip);
+      box.append(row);
+    });
+  }
+  // 막힌 습관 처방: 기본으로는 이번 주에 가장 막혔던 습관(✕가 많고 채운 표가 적은 습관)을 고른다
+  function renderFix() {
+    const has = state.habits.length > 0;
+    $("#wkFixBody").hidden = !has;
+    $("#wkFixEmpty").hidden = has;
+    const sel = $("#wk-fix-habit");
+    sel.innerHTML = "";
+    const cards = $("#wkCards");
+    cards.innerHTML = "";
+    if (!has) return;
+    const rec = weekRec(wk.start, false) || {};
+    const fix = rec.fix && typeof rec.fix === "object" ? rec.fix : {};
+    const stuck = (h) => { const c = weekCounts(h); return c.miss * 2 + c.empty - c.full - c.half * 0.5; };
+    const worst = state.habits.slice().sort((a, b) => stuck(b) - stuck(a))[0];
+    state.habits.forEach((h) => {
+      const o = document.createElement("option");
+      o.value = h.uid; o.textContent = h.name;
+      sel.append(o);
+    });
+    sel.value = state.habits.some((h) => h.uid === fix.uid) ? fix.uid : worst.uid;
+    WEEK_LAWS.forEach((law) => {
+      const label = document.createElement("label");
+      label.className = "wk-card";
+      const input = document.createElement("input");
+      input.type = "radio"; input.name = "wk-law"; input.value = law[0];
+      input.checked = fix.law === law[0];
+      const t = document.createElement("span"); t.className = "wk-card-t"; t.textContent = law[1];
+      const sub = document.createElement("span"); sub.className = "wk-card-s"; sub.textContent = law[2];
+      label.append(input, t, sub);
+      label.classList.toggle("on", input.checked);
+      input.addEventListener("change", () => {
+        $$(".wk-card", cards).forEach((c) => c.classList.toggle("on", c.querySelector("input").checked));
+        saveWeek();
+        haptic("selection");
+      });
+      cards.append(label);
+    });
+    $("#wk-fix-change").value = typeof fix.change === "string" ? fix.change : "";
+  }
+  // 적은 답을 그 주 칸에 남긴다. 처방은 법칙이나 바꿀 한 가지를 정했을 때만 남긴다
+  function saveWeek() {
+    clearTimeout(wk.timer);
+    wk.timer = null;
+    if (!wk.start) return;
+    const values = {};
+    Object.keys(WK_TEXT).forEach((k) => { const v = $(WK_TEXT[k]).value.trim(); if (v) values[k] = v; });
+    const uid = $("#wk-fix-habit").value;
+    const picked = $('input[name="wk-law"]:checked');
+    const change = $("#wk-fix-change").value.trim();
+    const fix = uid && (picked || change) ? { uid: uid, law: picked ? picked.value : "", change: change } : null;
+    // 열어 보기만 하고 아무것도 적지 않은 주는 칸을 만들지 않는다
+    if (!weekRec(wk.start, false) && !Object.keys(values).length && !fix) return;
+    const rec = weekRec(wk.start, true);
+    Object.keys(WK_TEXT).forEach((k) => { if (values[k]) rec[k] = values[k]; else delete rec[k]; });
+    if (fix) rec.fix = fix; else delete rec.fix;
+    rec.updated = new Date().toISOString();
+    saveDb();
+  }
+  function openWeek(start, from) {
+    if (!start) return;
+    wk.start = start;
+    wk.from = from === "month" ? "month" : "day";
+    $("#wkRange").textContent = weekRange(start);
+    const rec = weekRec(start, false) || {};
+    Object.keys(WK_TEXT).forEach((k) => { $(WK_TEXT[k]).value = typeof rec[k] === "string" ? rec[k] : ""; });
+    renderCorridor();
+    renderLevels();
+    renderFix();
+    showView("week");
+    showWeekStep(0);
+    revealTop("week");
+    log("한 주 돌아보기", "회랑을 걷는 산책 · 일곱 기둥과 세 정류장(설계서 3.3절)", 0, "none");
+    setTimeout(() => $("#wkTitle").focus({ preventScroll: true }), 30);
+  }
+  function showWeekStep(i) {
+    wk.step = i;
+    wkPanels.forEach((panel, idx) => { panel.hidden = idx !== i; });
+    const done = i === WK_DONE;
+    const lastQuestion = i === WK_DONE - 1;
+    $("#wkCount").textContent = done ? "끝" : (i + 1) + " / " + WK_DONE;
+    $("#wkNext").textContent = done ? (wk.from === "month" ? "달력으로" : "오늘 화면으로") : lastQuestion ? "돌아보기 마치기" : "다음";
+    $("#wkSkip").hidden = done || lastQuestion;
+    $("#wkNote").hidden = done;
+    views.week.scrollTop = 0;
+  }
+  // 마무리: 회랑의 끝에서 일곱 기둥이 차례로 밝아진다(설계서 5장, 700ms, 햅틱은 마지막에 한 번)
+  function finishWeek() {
+    saveWeek();
+    const rec = weekRec(wk.start, true);
+    rec.done = true;
+    saveDb();
+    showWeekStep(WK_DONE);
+    renderWeekCols($("#wkDoneCols"), true);
+    const exp = typeof rec.experiment === "string" ? rec.experiment : "";
+    $("#wkDoneExp").textContent = exp ? "다음 주 실험: " + exp : "다음 주 실험은 비워 두었어요. 그래도 괜찮아요.";
+    haptic("success");
+    sounds.complete();
+    log("주간 회고 완료", "회랑의 끝 · 일곱 기둥이 차례로 밝아짐", 700, "success");
+    renderWeekCard();
+    renderWeekFlag();
+  }
+  function closeWeek() {
+    saveWeek();
+    const back = wk.from;
+    showView(back);
+    if (back === "month") renderMonth(false);
+    else { renderWeekCard(); renderWeekFlag(); }
+    revealTop(back);
+  }
+  // 일요일에는 이번 주, 월요일에는 지난주를 돌아보자고 오늘 화면에 카드를 띄운다. 이미 돌아본 주면 띄우지 않는다
+  function dueWeekStart() {
+    const day = dateOfKey(dayKeyNow).getDay();
+    if (day === 0) return weekStartKey(dayKeyNow);
+    if (day === 1) return shiftKey(weekStartKey(dayKeyNow), -7);
+    return "";
+  }
+  function renderWeekCard() {
+    const start = dueWeekStart();
+    const rec = start ? db.weeks[start] : null;
+    const show = !!start && !(rec && rec.done) && state.habits.length > 0;
+    $("#weekCard").hidden = !show;
+    if (show) $("#weekCardText").textContent = weekRange(start) + "의 일곱 기둥을 보고, 다음 주에 해 볼 실험 하나를 정해요. 10분이면 충분해요.";
+  }
+  // 지난주에 정한 실험을 이번 주 오늘 화면 맨 위에 작은 깃발로 건다(설계서 3.3절 '마무리')
+  function renderWeekFlag() {
+    const rec = db.weeks[shiftKey(weekStartKey(dayKeyNow), -7)];
+    const exp = rec && typeof rec.experiment === "string" ? rec.experiment.trim() : "";
+    $("#wkFlag").hidden = !exp;
+    $("#wkFlagText").textContent = exp;
+  }
+  // 달력: 고른 날이 든 주를 돌아보거나, 돌아본 주를 다시 본다
+  function updateWeekButton(d) {
+    const start = weekStartKey(keyOf(d));
+    const rec = db.weeks[start];
+    const btn = $("#moWeek");
+    btn.dataset.start = start;
+    btn.disabled = start > dayKeyNow;
+    btn.textContent = weekRange(start) + (rec && rec.done ? " 돌아본 것 보기" : " 돌아보기");
+  }
+  $("#openWeek").addEventListener("click", () => openWeek(dueWeekStart() || weekStartKey(dayKeyNow), "day"));
+  $("#moWeek").addEventListener("click", (e) => openWeek(e.currentTarget.dataset.start, "month"));
+  $("#wkNext").addEventListener("click", () => {
+    if (wk.step === WK_DONE) { closeWeek(); return; }
+    if (wk.step === WK_DONE - 1) { finishWeek(); return; }
+    saveWeek();
+    showWeekStep(wk.step + 1);
+  });
+  $("#wkSkip").addEventListener("click", () => { saveWeek(); showWeekStep(Math.min(wk.step + 1, WK_DONE - 1)); });
+  $("#wkBack").addEventListener("click", closeWeek);
+  Object.keys(WK_TEXT).forEach((k) => $(WK_TEXT[k]).addEventListener("input", () => {
+    clearTimeout(wk.timer);
+    wk.timer = setTimeout(saveWeek, 400);
+  }));
+  $("#wk-fix-change").addEventListener("input", () => {
+    clearTimeout(wk.timer);
+    wk.timer = setTimeout(saveWeek, 400);
+  });
+  $("#wk-fix-habit").addEventListener("change", saveWeek);
+
+  /* ── 한 달 열기와 덮기 (알함브라의 벽, 설계서 3.4절) ──
+     1일에는 비어 있는 새 벽과 이번 달의 문장, 이달의 습관을 본다. 말일에는 '한 달을 덮으며'를 쓰고,
+     다 쓰면 이달의 무늬가 한 해의 벽 한 칸으로 들어간다. 답은 db.months["YYYY-MM"]에 적는다 */
+  const ymOf = (key) => key.slice(0, 7);
+  const ymLabel = (ym) => Number(ym.slice(5, 7)) + "월";
+  const ymFull = (ym) => ym.slice(0, 4) + "년 " + ymLabel(ym);
+  const lastDayKey = (ym) => ym + "-" + pad2(new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate());
+  function prevYm(ym) {
+    const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 2, 1);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+  }
+  function monthRec(ym, create) {
+    if (!db.months[ym] && create) db.months[ym] = {};
+    return db.months[ym] || null;
+  }
+  // 그 달의 습관: 지금 쓰는 습관과, 그 달에 기록이 있는 보관한 습관
+  function monthHabitsOf(ym) {
+    const days = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate();
+    const keys = [];
+    for (let d = 1; d <= days; d++) keys.push(ym + "-" + pad2(d));
+    return state.habits.concat((db.archived || []).filter((h) => keys.some((k) => recState(k, h.uid))));
+  }
+  // 한 달의 벽(읽기 전용): 달력 탭과 같은 타일, 같은 모티프
+  function renderWall(box, ym) {
+    const y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1;
+    const habits = monthHabitsOf(ym);
+    box.innerHTML = "";
+    const grid = document.createElement("div");
+    grid.className = "mo-grid";
+    grid.setAttribute("role", "img");
+    const head = document.createElement("div");
+    head.className = "mo-row mo-head";
+    WEEK.forEach((w) => { const c = document.createElement("span"); c.textContent = w; head.append(c); });
+    grid.append(head);
+    const days = new Date(y, m + 1, 0).getDate();
+    const lead = new Date(y, m, 1).getDay();
+    let row = null;
+    for (let i = 0; i < Math.ceil((lead + days) / 7) * 7; i++) {
+      if (i % 7 === 0) { row = document.createElement("div"); row.className = "mo-row"; grid.append(row); }
+      const day = i - lead + 1;
+      if (day < 1 || day > days) { const b = document.createElement("span"); b.className = "mo-blank"; row.append(b); continue; }
+      const d = new Date(y, m, day);
+      const cell = document.createElement("div");
+      cell.className = "mo-day" + (keyOf(d) > dayKeyNow ? " future" : "") + (keyOf(d) === dayKeyNow ? " today" : "");
+      const num = document.createElement("span");
+      num.className = "mo-num"; num.textContent = String(day);
+      cell.append(num, roseSvg(habits, d));
+      row.append(cell);
+    }
+    grid.setAttribute("aria-label", ymFull(ym) + "의 무늬");
+    box.append(grid);
+  }
+  // 이달의 표와 가장 긴 사슬(템플릿 month.md의 '한 달을 덮으며'와 같은 셈법)
+  function monthTotalText(ym) {
+    const y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1;
+    let tf = 0, th = 0, tm = 0, best = 0;
+    monthHabitsOf(ym).forEach((h) => {
+      const st = monthStats(h, y, m);
+      tf += st.full; th += st.half; tm += st.miss;
+      best = Math.max(best, st.best);
+    });
+    return "이달의 표 ● " + tf + " · ◐ " + th + " · ✕ " + tm + " · 가장 긴 사슬 " + best + "일";
+  }
+  // 한 해의 벽: 열두 칸, 하루 한 점. 점은 그날 채운 표의 비율만큼 진하다. 덮은 달은 테두리가 선다
+  function renderYearWall(box, year, settle) {
+    box.innerHTML = "";
+    const pool = state.habits.concat(db.archived || []);
+    const words = [];
+    for (let m = 0; m < 12; m++) {
+      const ym = year + "-" + pad2(m + 1);
+      const rec = db.months[ym];
+      const cell = document.createElement("div");
+      cell.className = "yw-cell" + (rec && rec.closed ? " closed" : "") + (ym === settle && !state.reduce ? " settle" : "");
+      const label = document.createElement("span");
+      label.className = "yw-label"; label.textContent = (m + 1) + "월";
+      const dots = document.createElement("span");
+      dots.className = "yw-dots";
+      const days = new Date(year, m + 1, 0).getDate();
+      for (let i = 0; i < new Date(year, m, 1).getDay(); i++) {
+        const b = document.createElement("span"); b.className = "yw-dot blank"; dots.append(b);
+      }
+      for (let day = 1; day <= days; day++) {
+        const p = pillarOf(pool, ym + "-" + pad2(day));
+        const dot = document.createElement("span");
+        dot.className = "yw-dot";
+        if (p.possible) dot.style.opacity = String(0.2 + 0.8 * (p.votes / p.possible));
+        else dot.classList.add("none");
+        dots.append(dot);
+      }
+      cell.append(label, dots);
+      box.append(cell);
+      if (rec && rec.closed) words.push((m + 1) + "월");
+    }
+    box.setAttribute("aria-label", year + "년 한 해의 벽" + (words.length ? ", 덮은 달: " + words.join(", ") : ""));
+  }
+  // 단계별 화면을 넘기는 작은 도우미(새 달 열기, 한 달 덮기). done이면 마지막 패널은 마무리 화면이다
+  function makeFlow(o) {
+    const f = { i: 0 };
+    const questions = o.done ? o.panels.length - 1 : o.panels.length;
+    f.questions = questions;
+    f.show = (i) => {
+      f.i = i;
+      o.panels.forEach((panel, idx) => { panel.hidden = idx !== i; });
+      const atDone = !!o.done && i === questions;
+      const lastQ = i === questions - 1;
+      o.count.textContent = atDone ? "끝" : (i + 1) + " / " + questions;
+      o.next.textContent = atDone ? o.closeLabel : lastQ ? o.finishLabel : "다음";
+      o.skip.hidden = atDone || lastQ;
+      if (o.note) o.note.hidden = atDone;
+      views[o.view].scrollTop = 0;
+    };
+    o.next.addEventListener("click", () => {
+      if (o.done && f.i === questions) { o.onClose(); return; }
+      if (f.i === questions - 1) { o.onFinish(); return; }
+      if (o.onSave) o.onSave();
+      f.show(f.i + 1);
+    });
+    o.skip.addEventListener("click", () => { if (o.onSave) o.onSave(); f.show(Math.min(f.i + 1, questions - 1)); });
+    o.back.addEventListener("click", () => { if (o.onSave) o.onSave(); o.onClose(); });
+    return f;
+  }
+  const mf = { open: "", close: "", from: "day", timer: null };
+  function leaveMonthFlow() {
+    const back = mf.from === "month" ? "month" : "day";
+    showView(back);
+    if (back === "month") renderMonth(false);
+    else renderMonthCards();
+    revealTop(back);
+  }
+
+  // 새 달 열기
+  const mopFlow = makeFlow({
+    view: "monthOpen", panels: $$(".mop-panel"), count: $("#mopCount"), next: $("#mopNext"), skip: $("#mopSkip"), back: $("#mopBack"),
+    finishLabel: "새 달 열기",
+    onFinish: () => { finishMonthOpen(); leaveMonthFlow(); },
+    onClose: leaveMonthFlow,
+  });
+  function openMonthOpen(ym, from) {
+    if (!ym) return;
+    mf.open = ym;
+    mf.from = from === "month" ? "month" : "day";
+    $("#mopKicker").textContent = ymFull(ym);
+    renderWall($("#mopWall"), ym);
+    const rec = monthRec(ym, false) || {};
+    $("#mop-identity").value = typeof rec.identity === "string" && rec.opened ? rec.identity : state.identity;
+    const list = $("#mopHabits");
+    list.innerHTML = "";
+    if (!state.habits.length) {
+      const li = document.createElement("li");
+      li.textContent = "아직 습관이 없어요. 습관 편집에서 한두 개만 적어 보세요.";
+      list.append(li);
+    }
+    state.habits.forEach((h) => {
+      const li = document.createElement("li");
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = h.name;
+      const parts = [weekdayLabel(h.weekdays)];
+      const cue = anchorLabel(h, state.habits);
+      if (cue) parts.push(cue + " 다음에"); else if (h.when) parts.push(h.when);
+      if (h.mini) parts.push("2분 버전: " + h.mini);
+      const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = parts.join(" · ");
+      li.append(nm, meta);
+      list.append(li);
+    });
+    showView("monthOpen");
+    mopFlow.show(0);
+    revealTop("monthOpen");
+    log("새 달 열기", "비어 있는 새 벽, 새 출발 효과(설계서 3.4·4.7절)", 0, "none");
+    setTimeout(() => $("#mopTitle").focus({ preventScroll: true }), 30);
+  }
+  // 새 달을 연다: 이번 달의 문장을 링 가운데에 두고, 그 문장을 이달 칸에도 남긴다(한 해를 돌아볼 때 쓴다)
+  function finishMonthOpen() {
+    const next = $("#mop-identity").value.trim().slice(0, 30);
+    const changed = next !== state.identity.trim();
+    state.identity = next;
+    const rec = monthRec(mf.open, true);
+    rec.opened = true;
+    rec.identity = next;
+    rec.openedAt = new Date().toISOString();
+    saveDb();
+    rebuildDay();
+    haptic("light");
+    log("새 달 열기", ymFull(mf.open) + " · 새 벽이 열림", 0, "light");
+    if (changed) enshrine();
+  }
+  $("#mopEdit").addEventListener("click", () => {
+    finishMonthOpen();
+    leaveMonthFlow();
+    openEdit({ from: "day", opener: $("#openEdit") });
+  });
+
+  // 한 달 덮기
+  const MCL_TEXT = { good: "#mcl-good", bad: "#mcl-bad", learned: "#mcl-learned", unseen: "#mcl-unseen", keep: "#mcl-keep", change: "#mcl-change", drop: "#mcl-drop", note: "#mcl-note" };
+  function saveMonthClose() {
+    clearTimeout(mf.timer);
+    mf.timer = null;
+    if (!mf.close) return;
+    const values = {};
+    Object.keys(MCL_TEXT).forEach((k) => { const v = $(MCL_TEXT[k]).value.trim(); if (v) values[k] = v; });
+    // 열어 보기만 하고 아무것도 적지 않은 달은 칸을 만들지 않는다
+    if (!monthRec(mf.close, false) && !Object.keys(values).length) return;
+    const rec = monthRec(mf.close, true);
+    Object.keys(MCL_TEXT).forEach((k) => { if (values[k]) rec[k] = values[k]; else delete rec[k]; });
+    rec.updated = new Date().toISOString();
+    saveDb();
+  }
+  const mclFlow = makeFlow({
+    view: "monthClose", panels: $$(".mcl-panel"), count: $("#mclCount"), next: $("#mclNext"), skip: $("#mclSkip"), back: $("#mclBack"),
+    note: $("#mclNote"), done: true, finishLabel: "한 달 덮기", closeLabel: "",
+    onSave: saveMonthClose,
+    onFinish: finishMonthClose,
+    onClose: () => { saveMonthClose(); leaveMonthFlow(); },
+  });
+  function openMonthClose(ym, from) {
+    if (!ym) return;
+    mf.close = ym;
+    mf.from = from === "month" ? "month" : "day";
+    $("#mclKicker").textContent = ymFull(ym);
+    $("#mclDoneTitle").textContent = ymLabel(ym) + "을 덮었어요";
+    renderWall($("#mclWall"), ym);
+    $("#mclTotal").textContent = monthTotalText(ym);
+    const rec = monthRec(ym, false) || {};
+    Object.keys(MCL_TEXT).forEach((k) => { $(MCL_TEXT[k]).value = typeof rec[k] === "string" ? rec[k] : ""; });
+    showView("monthClose");
+    mclFlow.show(0);
+    revealTop("monthClose");
+    log("한 달 덮기", ymFull(ym) + " · 무늬를 보고 '한 달을 덮으며'를 씀(설계서 3.4절)", 0, "none");
+    setTimeout(() => $("#mclTitle").focus({ preventScroll: true }), 30);
+  }
+  // 다 쓰면 이달의 무늬가 한 해의 벽 한 칸으로 들어간다(900–1000ms, 단단한 햅틱 한 번, 낮은 종소리)
+  function finishMonthClose() {
+    saveMonthClose();
+    const rec = monthRec(mf.close, true);
+    rec.closed = true;
+    rec.closedAt = new Date().toISOString();
+    saveDb();
+    mclFlow.show(mclFlow.questions);
+    $("#mclNext").textContent = mf.from === "month" ? "달력으로" : "오늘 화면으로";
+    renderYearWall($("#mclYear"), +mf.close.slice(0, 4), mf.close);
+    haptic("rigid");
+    sounds.close();
+    log("한 달 덮기", ymFull(mf.close) + " · 무늬가 작아지며 한 해의 벽 한 칸으로", 950, "rigid");
+    renderMonthCards();
+  }
+  Object.keys(MCL_TEXT).forEach((k) => $(MCL_TEXT[k]).addEventListener("input", () => {
+    clearTimeout(mf.timer);
+    mf.timer = setTimeout(saveMonthClose, 400);
+  }));
+
+  // 덮을 달: 말일에는 이번 달, 1–3일에는 지난달. 이미 덮었거나 기록을 시작하기 전 달이면 없다
+  function dueCloseYm() {
+    const ym = ymOf(dayKeyNow);
+    let target = "";
+    if (dayKeyNow === lastDayKey(ym)) target = ym;
+    else if (+dayKeyNow.slice(8, 10) <= 3) target = prevYm(ym);
+    if (!target || (db.months[target] && db.months[target].closed)) return "";
+    if (lastDayKey(target) < firstKey() || (!state.habits.length && !(db.archived || []).length)) return "";
+    return target;
+  }
+  // 열 달: 1–3일에 이번 달을 아직 열지 않았으면
+  function dueOpenYm() {
+    const ym = ymOf(dayKeyNow);
+    if (+dayKeyNow.slice(8, 10) > 3 || !state.habits.length) return "";
+    return db.months[ym] && db.months[ym].opened ? "" : ym;
+  }
+  function renderMonthCards() {
+    const close = dueCloseYm();
+    $("#monthCloseCard").hidden = !close;
+    if (close) $("#mclCardText").textContent = ymLabel(close) + "의 무늬를 보며 '한 달을 덮으며'를 써요. 다 쓰면 이달이 한 해의 벽 한 칸으로 들어가요. 15분이면 충분해요.";
+    const open = dueOpenYm();
+    $("#monthOpenCard").hidden = !open;
+    if (open) $("#mopCardText").textContent = ymLabel(open) + "의 새 벽이 열렸어요. 이번 달의 문장과 습관을 확인해요.";
+  }
+  // 달력: 보고 있는 달을 열거나 덮는다. 여는 건 이번 달만, 덮는 건 이번 달까지
+  function updateMonthButtons() {
+    const ym = mo.y + "-" + pad2(mo.m + 1);
+    const now = ymOf(dayKeyNow);
+    const rec = db.months[ym] || {};
+    const open = $("#moOpen"), close = $("#moClose");
+    open.hidden = ym !== now;
+    open.textContent = rec.opened ? ymLabel(ym) + "을 연 기록 보기" : ymLabel(ym) + " 열기";
+    close.hidden = ym > now;
+    close.textContent = rec.closed ? ymLabel(ym) + "을 덮은 기록 보기" : ymLabel(ym) + " 덮기";
+  }
+  $("#openMonthClose").addEventListener("click", () => openMonthClose(dueCloseYm(), "day"));
+  $("#openMonthOpen").addEventListener("click", () => openMonthOpen(dueOpenYm(), "day"));
+  $("#moClose").addEventListener("click", () => openMonthClose(mo.y + "-" + pad2(mo.m + 1), "month"));
+  $("#moOpen").addEventListener("click", () => openMonthOpen(mo.y + "-" + pad2(mo.m + 1), "month"));
+
   /* ── 시연 조절 ── */
   $$('input[name="tod"]').forEach((r) => r.addEventListener("change", () => {
     state.tod = r.value;
@@ -2826,7 +3760,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     loadToday();
     fillNotes();
     $("#dateLabel").textContent = fmtDay.format(todayDate());
-    if (state.view === "edit") { rebuildDay(); checkAllDone(true); applyMood(false); }
+    if (["edit", "week", "monthOpen", "monthClose"].indexOf(state.view) >= 0) { rebuildDay(); checkAllDone(true); applyMood(false); }
     else showToday();
   }
   // 시연 패널(웹에서만 보임): 오늘 날짜의 기록만 지우고 다시 시작한다
@@ -2873,13 +3807,13 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   setInterval(() => { if (state.tod === "auto") applyTod(false); checkRollover(); }, 30000);
   document.addEventListener("visibilitychange", () => {
     // 앱이 뒤로 가면 적던 저녁 기록을 바로 저장한다
-    if (document.hidden) { if (noteTimer) saveNotes(); return; }
+    if (document.hidden) { if (noteTimer) saveNotes(); if (wk.timer) saveWeek(); if (mf.timer) saveMonthClose(); return; }
     reloadIfChanged();
     if (state.tod === "auto") applyTod(false);
     checkRollover();
     checkAllDone(false);
   });
-  window.addEventListener("pagehide", () => { if (noteTimer) saveNotes(); });
+  window.addEventListener("pagehide", () => { if (noteTimer) saveNotes(); if (wk.timer) saveWeek(); if (mf.timer) saveMonthClose(); });
   // 위젯에서 체크했을 때와 앱으로 돌아올 때 안드로이드가 부른다. 위젯으로 다 채웠으면 화면이 보일 때 오쿨루스의 빛을 보여 준다
   window.habitlogReload = () => {
     reloadIfChanged();
@@ -2890,6 +3824,9 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   window.habitlogBack = () => {
     if (state.view === "edit") { $("#editCancel").click(); return true; }
     if (state.view === "evening") { $("#evBack").click(); return true; }
+    if (state.view === "week") { $("#wkBack").click(); return true; }
+    if (state.view === "monthOpen") { $("#mopBack").click(); return true; }
+    if (state.view === "monthClose") { $("#mclBack").click(); return true; }
     if (state.view === "routine" || state.view === "month" || state.view === "principles") { tabs.day.click(); return true; }
     return false;
   };
