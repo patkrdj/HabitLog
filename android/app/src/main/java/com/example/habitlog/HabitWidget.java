@@ -101,7 +101,10 @@ public class HabitWidget extends AppWidgetProvider {
         String date = new SimpleDateFormat("M월 d일 EEEE", Locale.KOREAN).format(new Date());
         int total = today.items.size();
         String count = total > 0 ? today.doneCount() + " / " + total : "";
-        String empty = context.getString(today.ready ? R.string.widget_empty : R.string.widget_first_run);
+        // 기록이 아직 없으면 앱 열기 안내, 습관이 없으면 추가 안내, 습관은 있는데 오늘 할 습관이 없으면 쉬는 날 안내
+        int emptyText = !today.ready ? R.string.widget_first_run
+                : today.habitCount == 0 ? R.string.widget_empty : R.string.widget_rest_day;
+        String empty = context.getString(emptyText);
 
         for (int id : ids) {
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_habits);

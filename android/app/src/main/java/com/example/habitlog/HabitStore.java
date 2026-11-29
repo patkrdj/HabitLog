@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -60,11 +61,15 @@ final class HabitStore {
         }
     }
 
-    /** 위젯이 보여 줄 오늘. ready가 false면 아직 기록 파일이 없다(앱을 한 번도 열지 않았다) */
+    /**
+     * 위젯이 보여 줄 오늘. ready가 false면 아직 기록 파일이 없다(앱을 한 번도 열지 않았다).
+     * items는 오늘 하는 습관만, habitCount는 요일과 상관없이 지금 쓰는 습관 수다(보관한 습관은 세지 않는다).
+     */
     static final class Today {
         final String dayKey;
         final List<Item> items = new ArrayList<>();
         boolean ready;
+        int habitCount;
 
         Today(String dayKey) {
             this.dayKey = dayKey;
@@ -219,6 +224,8 @@ final class HabitStore {
             if (habits == null) {
                 return t;
             }
+            // 화면과 같은 요일 번호: 0(일)부터 6(토)까지
+            int weekday = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1;
             for (int i = 0; i < habits.length(); i++) {
                 JSONObject h = habits.optJSONObject(i);
                 if (h == null) {
@@ -227,6 +234,10 @@ final class HabitStore {
                 String uid = h.optString("uid", "");
                 String name = h.optString("name", "").trim();
                 if (uid.isEmpty() || name.isEmpty()) {
+                    continue;
+                }
+                t.habitCount++;
+                if (!scheduledOn(h.optJSONArray("weekdays"), weekday)) {
                     continue;
                 }
                 String st = s != null ? s.optString(uid, "empty") : "empty";
@@ -288,6 +299,19 @@ final class HabitStore {
                 return false;
             }
         }
+    }
+
+    /** 하는 요일 목록이 없거나 비어 있으면 매일 하는 습관이다. */
+    private static boolean scheduledOn(JSONArray weekdays, int weekday) {
+        if (weekdays == null || weekdays.length() == 0) {
+            return true;
+        }
+        for (int i = 0; i < weekdays.length(); i++) {
+            if (weekdays.optInt(i, -1) == weekday) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean hasHabit(JSONObject db, String uid) {

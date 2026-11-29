@@ -9,4 +9,5 @@
     <string name="widget_half">2분</string>
     <string name="widget_empty">아직 습관이 없어요. 눌러서 앱에서 습관을 추가해 보세요.</string>
     <string name="widget_first_run">눌러서 HabitLog를 열고 습관을 추가해 보세요.</string>
+    <string name="widget_rest_day">오늘은 하기로 정한 습관이 없어요. 편히 쉬어요.</string>
 </resources>
