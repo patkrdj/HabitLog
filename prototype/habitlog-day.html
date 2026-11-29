@@ -1082,19 +1082,35 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
      db = { schema, identity, habits: [...], days: { "YYYY-MM-DD": { s: { 습관uid: 상태 }, mood, notes, closed } } } */
   let db = null;
   let dayKeyNow = keyOf(todayDate());
+  // 앱에서는 홈 화면 위젯도 같은 기록 파일을 쓴다. 파일은 쓸 때마다 판 번호가 올라가고,
+  // 이 화면은 마지막으로 맞춰 본 판 번호(fileRev)와 그때의 내용(baseText)을 기억해 둔다
+  let fileRev = -1;
+  let baseText = null;
+  let screenReady = false;
   function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function lsSet(key, text) { try { localStorage.setItem(key, text); return true; } catch (e) { return false; } }
   function readRaw() {
-    if (NATIVE && NATIVE.loadData) {
-      try { const s = NATIVE.loadData(); if (s) return s; } catch (e) { /* 파일을 읽지 못하면 페이지 저장소를 본다 */ }
+    if (NATIVE && NATIVE.loadDataRev) {
+      try {
+        const s = String(NATIVE.loadDataRev());
+        const i = s.indexOf(":");
+        fileRev = Number(s.slice(0, i));
+        const text = s.slice(i + 1);
+        if (text) { baseText = text; return text; }
+      } catch (e) { /* 파일을 읽지 못하면 페이지 저장소를 본다 */ }
     }
     return lsGet(STORE_KEY);
   }
+  // 앱 파일에 쓴다. 그사이 위젯이 파일을 바꿨으면(판 번호가 다르면) 쓰지 않고 "conflict"를 돌려준다
   function writeRaw(text) {
-    if (NATIVE && NATIVE.saveData) {
-      try { NATIVE.saveData(text); } catch (e) { /* 파일에 못 쓰면 페이지 저장소에라도 남긴다 */ }
+    if (NATIVE && NATIVE.saveDataIf) {
+      let r = -2;
+      try { r = NATIVE.saveDataIf(text, fileRev); } catch (e) { r = -2; }
+      if (r === -1) return "conflict";
+      if (r >= 0) { fileRev = r; baseText = text; }
     }
     lsSet(STORE_KEY, text);
+    return "ok";
   }
   // 지금 기록을 따로 한 벌 남긴다(백업을 불러오기 전, 읽을 수 없는 기록을 만났을 때)
   function keepCopy(tag, text) {
@@ -1180,11 +1196,77 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     return cleanDb(migrateOld());
   }
   function saveDb() {
-    db.schema = Math.max(db.schema || 0, SCHEMA);
-    db.identity = state.identity;
-    db.habits = state.habits;
-    db.updated = new Date().toISOString();
-    writeRaw(JSON.stringify(db));
+    for (let tries = 0; tries < 3; tries++) {
+      db.schema = Math.max(db.schema || 0, SCHEMA);
+      db.identity = state.identity;
+      db.habits = state.habits;
+      db.updated = new Date().toISOString();
+      if (writeRaw(JSON.stringify(db)) !== "conflict") return;
+      mergeFromFile();
+    }
+  }
+  const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const asObj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  const parseOr = (text, fallback) => { try { const v = JSON.parse(text); return v && typeof v === "object" ? v : fallback; } catch (e) { return fallback; } };
+  // 세 갈래 합치기. base는 이 화면이 마지막으로 파일과 맞춰 본 기록, mine은 지금 화면의 기록, theirs는 지금 파일의 기록이다.
+  // 화면이 바꾼 칸은 화면 것을, 나머지는 파일 것(위젯이 바꾼 것)을 쓴다. 날짜 칸과 습관 체크는 칸마다 따로 본다
+  function mergeRecords(base, mine, theirs) {
+    base = asObj(base); mine = asObj(mine); theirs = asObj(theirs);
+    const changed = (m, b, keys, skip) => keys.filter((k) => k !== skip && !sameJson(m[k], b[k]));
+    const union = (a, b) => Array.from(new Set(Object.keys(a).concat(Object.keys(b))));
+    const out = Object.assign({}, theirs);
+    changed(mine, base, union(base, mine), "days").forEach((k) => { if (k in mine) out[k] = mine[k]; else delete out[k]; });
+    const bd = asObj(base.days), md = asObj(mine.days);
+    const days = Object.assign({}, asObj(theirs.days));
+    changed(md, bd, union(bd, md)).forEach((key) => {
+      if (!(key in md)) { delete days[key]; return; }
+      const b = asObj(bd[key]), m = asObj(md[key]);
+      const rec = Object.assign({}, asObj(days[key]));
+      changed(m, b, union(b, m), "s").forEach((f) => { if (f in m) rec[f] = m[f]; else delete rec[f]; });
+      const bs = asObj(b.s), ms = asObj(m.s);
+      const s = Object.assign({}, asObj(rec.s));
+      union(bs, ms).forEach((uid) => {
+        if (ms[uid] === bs[uid]) return;
+        if (uid in ms) s[uid] = ms[uid]; else delete s[uid];
+      });
+      rec.s = s;
+      days[key] = rec;
+    });
+    out.days = days;
+    return out;
+  }
+  // 쓰려는 사이에 위젯이 기록을 바꿨다: 파일을 다시 읽어 이 화면의 변경과 합친다
+  function mergeFromFile() {
+    const base = parseOr(baseText, {});
+    const theirs = parseOr(readRaw(), null);
+    if (!theirs) return;
+    db = cleanDb(mergeRecords(base, db, theirs));
+    state.identity = db.identity;
+    state.habits = db.habits;
+    loadToday();
+    refreshScreen();
+  }
+  // 위젯처럼 앱 밖에서 기록이 바뀌었으면 파일을 다시 읽어 화면에 반영한다. 적던 저녁 기록 칸은 건드리지 않는다
+  function reloadIfChanged() {
+    if (!(NATIVE && NATIVE.dataRev)) return false;
+    let rev = fileRev;
+    try { rev = NATIVE.dataRev(); } catch (e) { return false; }
+    if (rev === fileRev) return false;
+    const fresh = parseOr(readRaw(), null);
+    if (!fresh) return false;
+    db = cleanDb(fresh);
+    state.identity = db.identity;
+    state.habits = db.habits;
+    loadToday();
+    refreshScreen();
+    return true;
+  }
+  function refreshScreen() {
+    if (!screenReady) return;
+    rebuildDay();
+    checkAllDone(true);
+    applyMood(false);
+    if (state.view === "month") renderMonth(false);
   }
   function dayRec(key, create) {
     if (!db.days[key] && create) db.days[key] = { s: {} };
@@ -2516,10 +2598,13 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   rebuildDay();
   checkAllDone(true);
   applyMood(false);
+  screenReady = true;
   if (!state.reduce) {
     screenEl.classList.add("opening");
     setTimeout(() => screenEl.classList.remove("opening"), spec.open + 50);
   }
+  // 앱을 닫아 둔 사이 위젯으로 오늘의 습관을 다 채웠다면, 여는 장면이 끝난 뒤 오쿨루스의 빛을 한 번 보여 준다
+  setTimeout(() => checkAllDone(false), spec.open + 80);
   // 날짜가 바뀌면(앱을 켜 둔 채 자정을 넘기면) 어제 기록은 어제 칸에 남기고 새 하루로 시작한다
   function checkRollover() {
     const k = keyOf(todayDate());
@@ -2533,10 +2618,17 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   document.addEventListener("visibilitychange", () => {
     // 앱이 뒤로 가면 적던 저녁 기록을 바로 저장한다
     if (document.hidden) { if (noteTimer) saveNotes(); return; }
+    reloadIfChanged();
     if (state.tod === "auto") applyTod(false);
     checkRollover();
+    checkAllDone(false);
   });
   window.addEventListener("pagehide", () => { if (noteTimer) saveNotes(); });
+  // 위젯에서 체크했을 때와 앱으로 돌아올 때 안드로이드가 부른다. 위젯으로 다 채웠으면 화면이 보일 때 오쿨루스의 빛을 보여 준다
+  window.habitlogReload = () => {
+    reloadIfChanged();
+    if (!document.hidden) checkAllDone(false);
+  };
 
   // 안드로이드 뒤로 가기: 열린 화면을 닫고 오늘로 돌아온다. 오늘 화면이면 앱이 닫히게 둔다
   window.habitlogBack = () => {

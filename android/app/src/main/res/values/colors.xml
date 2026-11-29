@@ -4,4 +4,14 @@
     <color name="screen_bg">#F7F9FB</color>
     <color name="bar_status">#E3ECF4</color>
     <color name="bar_nav">#FFFFFF</color>
+
+    <!-- 홈 화면 위젯: 앱 낮 화면과 같은 색. 기기가 어두운 모드면 values-night의 밤 색을 쓴다 -->
+    <color name="widget_bg">#F7F9FB</color>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_text">#142133</color>
+    <color name="widget_text_soft">#4E5D6E</color>
+    <color name="widget_accent">#2F5E9E</color>
+    <color name="widget_accent_soft">#D9E4F3</color>
+    <color name="widget_line">#E1E7EE</color>
+    <color name="widget_press">#E6EDF6</color>
 </resources>

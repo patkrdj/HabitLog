@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 홈 화면 위젯의 밤 색: 앱 밤 화면과 같은 색 -->
+    <color name="widget_bg">#1C2544</color>
+    <color name="widget_surface">#242E52</color>
+    <color name="widget_text">#ECE6D8</color>
+    <color name="widget_text_soft">#AAB0C7</color>
+    <color name="widget_accent">#F2C46D</color>
+    <color name="widget_accent_soft">#3A3B52</color>
+    <color name="widget_line">#2F3A61</color>
+    <color name="widget_press">#2B3560</color>
+</resources>

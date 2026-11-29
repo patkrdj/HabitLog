@@ -7,7 +7,6 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.AtomicFile;
 import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
@@ -24,11 +23,10 @@ import android.webkit.WebViewClient;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -38,28 +36,39 @@ import java.nio.charset.StandardCharsets;
  * 이 액티비티는 페이지가 혼자 할 수 없는 일만 맡는다:
  * 기기 햅틱, 시스템 막대 색, 뒤로 가기, 바깥 링크 열기, 그리고 기록 보관.
  *
- * 기록 보관: 페이지가 넘겨준 기록(JSON)을 앱 전용 폴더의 habitlog-data.json에 쓴다.
- * 이 폴더는 앱을 업데이트해도 지워지지 않고, 안드로이드 자동 백업에도 들어간다.
- * 쓸 때마다 바로 앞 내용을 habitlog-data.prev.json으로 한 벌 남긴다.
+ * 기록 보관: 페이지가 넘겨준 기록(JSON)을 HabitStore가 앱 전용 폴더의 파일에 쓴다.
+ * 홈 화면 위젯(HabitWidget)도 같은 파일을 쓰므로, 위젯이 기록을 바꾸면 페이지에 다시 읽으라고 알리고
+ * 페이지가 기록을 바꾸면 위젯을 다시 그린다.
  * 백업 내보내기와 불러오기는 안드로이드 파일 선택 화면으로 사용자가 고른 곳에 쓰고 읽는다.
  */
 public class MainActivity extends Activity {
     private static final String TAG = "HabitLog";
     private static final String START_URL = "file:///android_asset/index.html";
-    private static final String DATA_FILE = "habitlog-data.json";
     private static final int REQ_EXPORT = 41;
     private static final int REQ_IMPORT = 42;
     private static final int MAX_IMPORT_BYTES = 8 * 1024 * 1024;
-    private static final Object DATA_LOCK = new Object();
+    private static final String RELOAD_SCRIPT = "window.habitlogReload && window.habitlogReload()";
+
+    /** 지금 떠 있는 화면. 위젯이 기록을 바꿨을 때 페이지에 알리는 데 쓴다 */
+    private static WeakReference<MainActivity> current = new WeakReference<>(null);
 
     /** 파일 선택 화면에서 저장할 곳을 고르는 동안 기다리는 백업 내용 */
     private String pendingExport;
 
     private WebView webView;
 
+    /** 위젯처럼 앱 밖에서 기록을 바꿨을 때 부른다. 화면이 떠 있으면 페이지가 기록을 다시 읽는다. 메인 스레드에서 부른다. */
+    static void dataChangedOutside() {
+        MainActivity activity = current.get();
+        if (activity != null && activity.webView != null && !activity.isFinishing()) {
+            activity.webView.evaluateJavascript(RELOAD_SCRIPT, null);
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        current = new WeakReference<>(this);
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#F7F9FB"));
@@ -110,6 +119,8 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         webView.onResume();
+        // 앱 밖에 있는 동안 위젯에서 체크했을 수 있으니 돌아올 때마다 기록을 다시 확인한다
+        webView.evaluateJavascript(RELOAD_SCRIPT, null);
     }
 
     @Override
@@ -120,12 +131,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (current.get() == this) {
+            current = new WeakReference<>(null);
+        }
         webView.destroy();
         super.onDestroy();
-    }
-
-    private File dataFile(String name) {
-        return new File(getFilesDir(), name);
     }
 
     private static byte[] readAll(InputStream in, int limit) throws IOException {
@@ -139,24 +149,6 @@ public class MainActivity extends Activity {
             }
         }
         return out.toByteArray();
-    }
-
-    /** AtomicFile로 쓴다. 쓰는 도중 앱이 꺼져도 이전 내용이 남는다. */
-    private boolean writeAtomic(File file, String text) {
-        AtomicFile atomic = new AtomicFile(file);
-        FileOutputStream out = null;
-        try {
-            out = atomic.startWrite();
-            out.write(text.getBytes(StandardCharsets.UTF_8));
-            atomic.finishWrite(out);
-            return true;
-        } catch (IOException e) {
-            if (out != null) {
-                atomic.failWrite(out);
-            }
-            Log.e(TAG, "Could not write " + file.getName(), e);
-            return false;
-        }
     }
 
     private void tellPage(String script) {
@@ -295,56 +287,39 @@ public class MainActivity extends Activity {
         /** 저장된 기록. 아직 없으면 빈 문자열 */
         @JavascriptInterface
         public String loadData() {
-            synchronized (DATA_LOCK) {
-                File file = dataFile(DATA_FILE);
-                if (!file.exists() && !new File(file.getPath() + ".bak").exists()) {
-                    return "";
-                }
-                try {
-                    return new String(new AtomicFile(file).readFully(), StandardCharsets.UTF_8);
-                } catch (IOException e) {
-                    Log.e(TAG, "Could not read data", e);
-                    return "";
-                }
-            }
+            return HabitStore.read(MainActivity.this);
         }
 
-        /** 기록 전체를 쓴다. 바로 앞 내용은 habitlog-data.prev.json으로 남긴다. */
+        /** "판번호:기록". 페이지는 이 판 번호를 들고 saveDataIf로 쓴다. */
         @JavascriptInterface
-        public boolean saveData(String text) {
-            if (text == null || text.isEmpty()) {
-                return false;
-            }
-            synchronized (DATA_LOCK) {
-                File file = dataFile(DATA_FILE);
-                if (file.exists()) {
-                    try {
-                        byte[] prev = new AtomicFile(file).readFully();
-                        if (new String(prev, StandardCharsets.UTF_8).equals(text)) {
-                            return true;
-                        }
-                        writeAtomic(dataFile("habitlog-data.prev.json"), new String(prev, StandardCharsets.UTF_8));
-                    } catch (IOException e) {
-                        Log.w(TAG, "Could not keep previous data", e);
-                    }
-                }
-                return writeAtomic(file, text);
-            }
+        public String loadDataRev() {
+            return HabitStore.readWithRev(MainActivity.this);
         }
 
-        /** 기록을 따로 한 벌 남긴다(백업 불러오기 전, 읽을 수 없는 기록). 이름에는 영문, 숫자, - 만 쓴다. */
+        /** 지금 파일의 판 번호. 페이지가 읽은 뒤에 위젯이 기록을 바꿨는지 볼 때 쓴다. */
+        @JavascriptInterface
+        public int dataRev() {
+            return HabitStore.rev();
+        }
+
+        /**
+         * 페이지가 읽은 판(baseRev) 그대로일 때만 기록 전체를 쓴다.
+         * 새 판 번호, 또는 HabitStore.CONFLICT(그사이 위젯이 바꿈), HabitStore.FAILED를 돌려준다.
+         * 기록이 바뀌었으면 위젯도 다시 그린다.
+         */
+        @JavascriptInterface
+        public int saveDataIf(String text, int baseRev) {
+            int result = HabitStore.writeIf(MainActivity.this, text, baseRev);
+            if (result >= 0 && result != baseRev) {
+                HabitWidget.refreshAll(getApplicationContext());
+            }
+            return result;
+        }
+
+        /** 기록을 따로 한 벌 남긴다(백업 불러오기 전, 읽을 수 없는 기록). */
         @JavascriptInterface
         public boolean keepCopy(String tag, String text) {
-            if (tag == null || text == null) {
-                return false;
-            }
-            String safe = tag.replaceAll("[^a-zA-Z0-9-]", "");
-            if (safe.isEmpty()) {
-                return false;
-            }
-            synchronized (DATA_LOCK) {
-                return writeAtomic(dataFile("habitlog-data." + safe + ".json"), text);
-            }
+            return HabitStore.keepCopy(MainActivity.this, tag, text);
         }
 
         /** 저장할 곳을 사용자가 고르게 하고, 고른 파일에 백업 내용을 쓴다. */

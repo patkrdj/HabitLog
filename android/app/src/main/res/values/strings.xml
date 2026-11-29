@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HabitLog</string>
+
+    <!-- 홈 화면 위젯 -->
+    <string name="widget_label">오늘의 습관</string>
+    <string name="widget_description">앱을 열지 않고 오늘의 습관을 바로 체크해요.</string>
+    <string name="widget_title">오늘의 습관</string>
+    <string name="widget_half">2분</string>
+    <string name="widget_empty">아직 습관이 없어요. 눌러서 앱에서 습관을 추가해 보세요.</string>
+    <string name="widget_first_run">눌러서 HabitLog를 열고 습관을 추가해 보세요.</string>
 </resources>
