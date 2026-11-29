@@ -558,7 +558,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   <header class="masthead">
     <p class="eyebrow">HABITLOG · 앱 연출 시제품</p>
     <h1>HabitLog 하루 화면</h1>
-    <p class="lead">앱 연출 설계서의 하루 화면을 직접 눌러 볼 수 있게 만든 시제품이에요. 판테온의 중심, 피사의 기울기, 테르메 발스의 저녁 같은 건축 연출이 화면 안에서 어떻게 움직이는지 확인할 수 있어요. 습관 목록은 직접 고칠 수 있고, 아래 탭에서 습관을 이어 붙인 루틴, 한 달 달력, 아토믹 해빗의 원칙을 볼 수 있어요.</p>
+    <p class="lead">앱 연출 설계서의 하루 화면을 직접 눌러 볼 수 있게 만든 시제품이에요. 판테온의 중심, 피사의 기울기, 테르메 발스의 저녁 같은 건축 연출이 화면 안에서 어떻게 움직이는지 확인할 수 있어요. 처음에는 습관이 비어 있으니 '습관 추가'로 직접 채워 보세요. 아래 탭에서 습관을 이어 붙인 루틴, 한 달 달력, 아토믹 해빗의 원칙을 볼 수 있어요.</p>
   </header>
 
   <main class="stage">
@@ -734,7 +734,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
                   </ul>
                   <p class="law-sub">나쁜 습관 끊기 · 보이지 않게 만들어라</p>
                   <ul><li><span class="code">1.5</span><span>노출 줄이기: 나쁜 습관의 신호를 환경에서 치우기</span></li></ul>
-                  <p class="law-app"><b>이 앱에서는</b> 습관 편집의 '언제·어디서'가 실행 의도, '무엇 다음에'가 습관 쌓기예요. 이어 붙인 습관은 '루틴' 탭에서 하나의 길로 보여요. 실제 앱에서는 알림도 이 문장을 그대로 따라요.</p>
+                  <p class="law-app"><b>이 앱에서는</b> 습관 편집의 '언제·어디서'가 실행 의도, '무엇 다음에'가 습관 쌓기예요. 이어 붙인 습관은 '루틴' 탭에서 하나의 길로 보여요. 앞으로 더할 알림도 이 문장을 그대로 따를 거예요.</p>
                 </div>
               </details>
               <details class="law">
@@ -748,7 +748,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
                   </ul>
                   <p class="law-sub">나쁜 습관 끊기 · 매력 없게 만들어라</p>
                   <ul><li><span class="code">2.4</span><span>관점 바꾸기: 나쁜 습관을 피했을 때 얻는 이점을 부각하기</span></li></ul>
-                  <p class="law-app"><b>이 시제품에는 아직 없어요.</b> 실제 앱에서는 해야 할 습관을 마치면 하고 싶은 일이 열리는 표시(유혹 묶기)와, 어려운 습관 전에 고를 수 있는 3초 호흡 화면(동기부여 의식)을 둬요.</p>
+                  <p class="law-app"><b>이 앱에는 아직 없어요.</b> 해야 할 습관을 마치면 하고 싶은 일이 열리는 표시(유혹 묶기)와, 어려운 습관 전에 고를 수 있는 3초 호흡 화면(동기부여 의식)을 더할 계획이에요.</p>
                 </div>
               </details>
               <details class="law">
@@ -767,7 +767,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
                     <li><span class="code">3.6</span><span>마찰 늘리기: 나쁜 습관까지의 단계를 늘리기</span></li>
                     <li><span class="code">3.7</span><span>서약 장치: 미래의 선택지를 나에게 이로운 것으로 좁히기</span></li>
                   </ul>
-                  <p class="law-app"><b>이 앱에서는</b> 한 번 누르면 끝나는 체크, 늘 보이는 '2분' 버튼, 저녁 기록의 '내일 첫 습관 준비'가 이 법칙이에요.</p>
+                  <p class="law-app"><b>이 앱에서는</b> 한 번 누르면 끝나는 체크, 늘 보이는 '2분' 버튼, 앱을 열지 않고 체크하는 홈 화면 위젯(안드로이드 앱), 저녁 기록의 '내일 첫 습관 준비'가 이 법칙이에요.</p>
                 </div>
               </details>
               <details class="law">
@@ -2367,11 +2367,32 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     "import-failed": "백업 파일을 읽지 못했어요.",
   };
   window.habitlogDataMsg = (code) => { dataMsg.textContent = dataNotice[code] || ""; };
-  $("#dataExport").addEventListener("click", () => {
+  // 파일 저장은 어디서 열었는지에 따라 다르게 한다. 안드로이드 앱은 NATIVE가, claude.ai 아티팩트 화면은 플랫폼의
+  // downloads 기능이(저장 전에 확인을 물을 수 있다), 그냥 브라우저는 내려받기 링크가 맡는다
+  const inViewer = !NATIVE && !!(window.claude && typeof window.claude.use === "function");
+  const downloadsReady = inViewer ? Promise.resolve(window.claude.use("downloads")).catch(() => null) : Promise.resolve(null);
+  if (inViewer) downloadsReady.then((d) => { if (!d) $("#dataExport").hidden = true; });
+  const saveFailText = (code) => ({
+    declined: "백업 저장을 취소했어요.",
+    rate_limited: "저장 창이 이미 열려 있어요. 잠시 뒤 다시 눌러 주세요.",
+    host_unavailable: "이 앱에서는 파일을 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 저장해 주세요.",
+  }[code] || "이 화면에서는 백업 파일을 저장할 수 없어요.");
+  $("#dataExport").addEventListener("click", async () => {
     saveDb();
     const name = "habitlog-backup-" + dayKeyNow + ".json";
     const text = JSON.stringify(db, null, 1);
     if (NATIVE && NATIVE.exportData) { NATIVE.exportData(name, text); return; }
+    if (inViewer) {
+      const downloads = await downloadsReady;
+      if (!downloads) { dataMsg.textContent = saveFailText("unavailable"); return; }
+      try {
+        await downloads.save({ filename: name, data: text });
+        dataMsg.textContent = "백업 파일을 저장했어요.";
+      } catch (e) {
+        dataMsg.textContent = saveFailText(e && e.code);
+      }
+      return;
+    }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     a.download = name;
