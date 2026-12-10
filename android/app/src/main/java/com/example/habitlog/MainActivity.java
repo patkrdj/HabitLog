@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -44,6 +45,8 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
     private static final String TAG = "HabitLog";
     private static final String START_URL = "file:///android_asset/index.html";
+    /** 화면 설정 몇 가지(지금은 페이지가 그려지기 전의 바탕색 하나). 기록이 아니라서 기록 파일과 따로 둔다 */
+    private static final String UI_PREFS = "ui";
     private static final int REQ_EXPORT = 41;
     private static final int REQ_IMPORT = 42;
     private static final int MAX_IMPORT_BYTES = 8 * 1024 * 1024;
@@ -70,8 +73,11 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         current = new WeakReference<>(this);
 
+        // 페이지가 그려지기 전의 바탕색: 지난번 화면의 아래 막대 색을 쓴다. 어두운 테마를 고른 사람에게 밝은 바탕이 잠깐 비치지 않게
+        int bg = getSharedPreferences(UI_PREFS, MODE_PRIVATE).getInt("bg", Color.parseColor("#F7F9FB"));
+        getWindow().setBackgroundDrawable(new ColorDrawable(bg));
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#F7F9FB"));
+        webView.setBackgroundColor(bg);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
         WebSettings settings = webView.getSettings();
@@ -251,6 +257,10 @@ public class MainActivity extends Activity {
             Window window = getWindow();
             window.setStatusBarColor(Color.parseColor(statusHex));
             window.setNavigationBarColor(Color.parseColor(navHex));
+            int bg = Color.parseColor(navHex);
+            webView.setBackgroundColor(bg);
+            window.setBackgroundDrawable(new ColorDrawable(bg));
+            getSharedPreferences(UI_PREFS, MODE_PRIVATE).edit().putInt("bg", bg).apply();
             if (Build.VERSION.SDK_INT >= 30) {
                 WindowInsetsController controller = window.getInsetsController();
                 if (controller != null) {

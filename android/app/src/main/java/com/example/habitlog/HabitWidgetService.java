@@ -2,6 +2,7 @@ package com.example.habitlog;
 
 import android.content.Context;
 import android.content.Intent;
+import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
 
@@ -53,6 +54,8 @@ public class HabitWidgetService extends RemoteViewsService {
             row.setTextViewText(R.id.item_name, item.name);
             row.setImageViewResource(R.id.item_mark, markFor(item.state));
             boolean half = "half".equals(item.state);
+            // 2분 버전을 끈 습관은 '2분' 단추를 빼고, 이름 칸이 그 자리까지 넓어진다
+            row.setViewVisibility(R.id.item_half, item.mini ? View.VISIBLE : View.GONE);
             row.setInt(R.id.item_half, "setBackgroundResource", half ? R.drawable.widget_pill_on : R.drawable.widget_pill);
             row.setContentDescription(R.id.item_row, item.name + ", 지금 " + wordFor(item.state)
                     + ". 누르면 " + ("full".equals(item.state) ? "취소" : "했다로 기록"));

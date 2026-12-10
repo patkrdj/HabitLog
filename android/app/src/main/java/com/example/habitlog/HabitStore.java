@@ -48,16 +48,18 @@ final class HabitStore {
     private HabitStore() {
     }
 
-    /** 위젯 한 줄에 보여 줄 오늘의 습관 하나 */
+    /** 위젯 한 줄에 보여 줄 오늘의 습관 하나. mini가 false면 2분 버전을 끈 습관이라 '2분' 단추를 빼고 ●만 기록한다 */
     static final class Item {
         final String uid;
         final String name;
         final String state;
+        final boolean mini;
 
-        Item(String uid, String name, String state) {
+        Item(String uid, String name, String state, boolean mini) {
             this.uid = uid;
             this.name = name;
             this.state = state;
+            this.mini = mini;
         }
     }
 
@@ -241,7 +243,7 @@ final class HabitStore {
                     continue;
                 }
                 String st = s != null ? s.optString(uid, "empty") : "empty";
-                t.items.add(new Item(uid, name, isState(st) ? st : "empty"));
+                t.items.add(new Item(uid, name, isState(st) ? st : "empty", !h.optBoolean("noMini", false)));
             }
         } catch (JSONException e) {
             Log.e(TAG, "Widget could not read data", e);
@@ -266,7 +268,9 @@ final class HabitStore {
             }
             try {
                 JSONObject db = new JSONObject(current);
-                if (!hasHabit(db, uid)) {
+                JSONObject habit = findHabit(db, uid);
+                // 2분 버전을 끈 습관은 ◐로 기록하지 않는다(위젯이 아직 예전 줄을 보여 주는 사이에 눌린 경우)
+                if (habit == null || (half && habit.optBoolean("noMini", false))) {
                     return false;
                 }
                 String key = dayKey(new Date());
@@ -314,17 +318,17 @@ final class HabitStore {
         return false;
     }
 
-    private static boolean hasHabit(JSONObject db, String uid) {
+    private static JSONObject findHabit(JSONObject db, String uid) {
         JSONArray habits = db.optJSONArray("habits");
         if (habits == null) {
-            return false;
+            return null;
         }
         for (int i = 0; i < habits.length(); i++) {
             JSONObject h = habits.optJSONObject(i);
             if (h != null && uid.equals(h.optString("uid", ""))) {
-                return true;
+                return h;
             }
         }
-        return false;
+        return null;
     }
 }

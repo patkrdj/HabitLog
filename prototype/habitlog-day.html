@@ -237,9 +237,13 @@ h1 { margin: 0; font-family: var(--font-voice); font-weight: 700; font-size: cla
 .mk-line { fill: none; stroke: var(--text-soft); stroke-width: 2; }
 .mk-fill { fill: var(--accent); }
 .mk-x { fill: none; stroke: var(--text-soft); stroke-width: 2.2; stroke-linecap: round; }
-.habit-text { display: grid; min-width: 0; }
+.habit-text { display: grid; gap: 3px; min-width: 0; }
 .habit-name { font: 600 15px/1.35 var(--font-ui); }
-.habit-mini { font: 12px/1.4 var(--font-ui); color: var(--text-soft); }
+/* 이름 아래는 한 줄에 한 가지씩: 언제·어디서 한 줄, 2분 버전 한 줄 */
+.habit-when, .habit-mini { font: 13px/1.45 var(--font-ui); color: var(--text-soft); word-break: keep-all; overflow-wrap: anywhere; }
+.habit-time { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.habit-tag { display: inline-block; margin-right: 3px; padding: 0 6px; border: 1px solid var(--card-line); border-radius: 999px; font: 600 11px/17px var(--font-ui); color: var(--text-soft); vertical-align: 1px; }
+.habit.no-mini { grid-template-columns: minmax(0, 1fr); }
 .habit-half { min-width: 52px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--card-line); background: var(--bg); color: var(--text-soft); font: 600 13px/1 var(--font-ui); cursor: pointer; }
 .habit-half[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
 .tilt-note { grid-column: 1 / -1; margin: 0 6px 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font: 13px/1.5 var(--font-ui); color: var(--text-soft); }
@@ -396,6 +400,22 @@ h1 { margin: 0; font-family: var(--font-voice); font-weight: 700; font-size: cla
 .edit-card input.invalid { border-color: var(--accent); border-width: 2px; }
 .edit-card select { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--card-line); background: var(--bg); color: var(--text); font: 16px/1.4 var(--font-ui); }
 .after-field { display: grid; gap: 6px; }
+/* 언제(시간)와 어디서(장소)를 따로 */
+.ww-time { display: flex; gap: 6px; }
+.ww-time input { flex: 1; min-width: 0; min-height: 44px; }
+.ww-clear { flex: none; }
+.ww-note { margin: 2px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--text); font: 13px/1.5 var(--font-ui); }
+/* 2분 버전: 필요 없는 습관은 끈다 */
+.mini-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.edit-card .mini-head label { margin-top: 0; }
+.edit-card .mini-sw { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 500 13px/1 var(--font-ui); color: var(--text-soft); cursor: pointer; }
+.edit-card .mini-sw input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 46px; height: 26px; margin: 0; padding: 0; border-radius: 999px; border: 1px solid var(--card-line); background: var(--bg); cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease; }
+.mini-sw input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--text-soft); transition: transform 0.2s ease, background-color 0.2s ease; }
+.edit-card .mini-sw input:checked { background: var(--accent-soft); border-color: var(--accent); }
+.mini-sw input:checked::after { transform: translateX(20px); background: var(--accent); }
+.mini-sw input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mini-off { margin: 0; padding: 8px 12px; border-radius: 10px; border: 1px dashed var(--card-line); color: var(--text-soft); font: 13px/1.5 var(--font-ui); }
+.screen.reduce .mini-sw input, .screen.reduce .mini-sw input::after { transition: none; }
 .stack-preview { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--text); font: 14px/1.5 var(--font-voice); }
 .add-btn { min-height: 52px; border: 1px dashed var(--accent); border-radius: 16px; background: transparent; color: var(--accent); font: 600 15px/1 var(--font-ui); cursor: pointer; }
 .add-btn:disabled { opacity: 0.45; cursor: default; border-style: solid; }
@@ -593,6 +613,96 @@ h1 { margin: 0; font-family: var(--font-voice); font-weight: 700; font-size: cla
 .screen :is(input[type="text"], textarea, select):focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .screen .identity-field input:focus { box-shadow: none; }
 
+/* ───── 테마 ─────
+   기록과 동작은 모든 테마가 같다. 테마는 색과 글꼴, 오늘의 장면, 달력의 무늬만 바꾼다(theme-design.md).
+   고르는 자리는 습관 편집 아래 '화면 테마' */
+.edit-theme { display: grid; gap: 8px; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--card-line); }
+.theme-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.theme-opts input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.theme-opts label { display: grid; align-content: start; gap: 8px; min-height: 44px; padding: 10px; border-radius: 14px; border: 1px solid var(--card-line); background: var(--surface); color: var(--text); cursor: pointer; }
+.theme-opts input:checked + label { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.theme-opts input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-sw { display: block; height: 64px; border-radius: 8px; }
+.sw-pantheon { border: 1px solid #DCE3EA; background: radial-gradient(circle at 50% 52%, transparent 0 14px, #2F5E9E 14px 18px, transparent 18.5px), linear-gradient(180deg, #E3ECF4, #F7F9FB); }
+.sw-sublime { border: 1px solid #2A2D33; background: radial-gradient(ellipse 9px 3px at 50% 6px, #FFF8EA 0 70%, transparent 100%), linear-gradient(90deg, transparent 0 43%, rgba(255, 240, 210, 0.5) 47%, rgba(255, 240, 210, 0.72) 50%, rgba(255, 240, 210, 0.5) 53%, transparent 57%), linear-gradient(180deg, #15171C, #050608 72%, #0C0D10); }
+.theme-txt { display: grid; gap: 2px; }
+.theme-name { font: 600 14px/1.3 var(--font-ui); }
+.theme-sub { font: 12px/1.4 var(--font-ui); color: var(--text-soft); }
+
+/* 압도하는 높이: 어두운 바탕, 돌처럼 각진 모서리, 위에서 내려오는 빛. 시간대와 상관없이 늘 어둡다 */
+.sb-hall, .sb-dome, .sb-dome-legend, .sb-dome-order { display: none; }
+.screen[data-space="sublime"] {
+  color-scheme: dark;
+  --sky-1: #050608; --sky-2: #07080B; --bg: #07080B; --surface: #111317; --text: #ECE5D8; --text-soft: #A9A194;
+  --accent: #F1E2BE; --on-accent: #15130F; --accent-soft: #2A2721; --track: #26282D; --card-line: #262931;
+  --sun: #F6EAD0; --overcast: #000000; --glow: #F1E2BE22; --halo: #FFF6E0; --strata: #000000; --star: #F4EEDD;
+  --font-voice: "Noto Serif KR", "Gowun Batang", "Nanum Myeongjo", serif;
+}
+.screen[data-space="sublime"][data-mode="evening"] { --surface: #16130F; --accent: #E6B26B; --on-accent: #1E1B18; --accent-soft: #3A322A; --card-line: #3B342D; }
+.screen[data-space="sublime"] :is(.ring-wrap, .rule-note, .sky) { display: none; }
+.screen[data-space="sublime"] .sb-hall { display: block; }
+/* 체크는 한 번에 닿아야 하므로, 장면 바로 아래에 오늘의 습관을 두고 인사와 마음 날씨는 그 뒤로 보낸다 */
+.screen[data-space="sublime"] .sb-hall { order: -4; }
+/* 읽는 문장: 장면 바로 아래. 새긴 글자는 분위기이고, 날마다 읽는 문장은 여기서 읽는다 */
+.sb-identity { display: none; margin: 0; padding: 0 8px; text-align: center; font: 500 17px/1.55 var(--font-voice); letter-spacing: 0.01em; color: var(--text); word-break: keep-all; text-wrap: balance; }
+.screen[data-space="sublime"] .sb-identity { display: block; order: -3; }
+.screen[data-space="sublime"] .ydc { order: -2; }
+.screen[data-space="sublime"] :is(.list-head, .habits, #habitsEmpty, #restDay, .off-note) { order: -1; }
+.screen[data-space="sublime"] :is(.habit, .habits-empty, .record-card, .ydc, .mo-detail, .mo-stats li, .rt-card, .rt-loose li, .law, .pr-cards li, .pr-formulas div, .wk-cols, .wk-level, .wk-card, .edit-card, .close-row, .prep, .mf-habits li, .yw-cell, .identity-field, .habit-half, .mood button, .mo-chip) { border-radius: 6px; }
+.screen[data-space="sublime"] .habit { background: #101216; border-color: #24272D; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: transform var(--t-recover) cubic-bezier(0.3, 1.45, 0.5, 1), border-color 600ms ease, box-shadow 900ms ease, scale var(--t-press) ease; }
+.screen[data-space="sublime"] .habit:is([data-st="full"], [data-st="half"]) { border-color: rgba(255, 230, 186, 0.42); box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.28), 0 -10px 26px -16px rgba(255, 226, 170, 0.5); }
+.screen[data-space="sublime"] .habit:is([data-st="full"], [data-st="half"]) .mark svg { filter: drop-shadow(0 0 4px rgba(255, 230, 180, 0.75)); }
+.screen[data-space="sublime"] .record-card { box-shadow: none; }
+.screen[data-space="sublime"] .tabbar { background: #050608; border-top-color: #1B1E23; }
+
+/* 오늘의 장면: 화면 위쪽에 높은 공간의 바닥이 보인다. 위로 끌어내리면 벽의 문장과 천장의 눈까지 올려다본다 */
+.sb-hall { position: relative; flex: none; height: clamp(280px, 42vh, 460px); margin: -46px -20px 4px; background: #060709; overflow: hidden; }
+html.app .sb-hall { margin-top: -20px; }
+.sb-view { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.sb-view::-webkit-scrollbar { display: none; }
+.sb-view > svg { display: block; width: 100%; height: auto; }
+.sb-status { position: absolute; left: 20px; bottom: 16px; z-index: 2; margin: 0; max-width: calc(100% - 140px); font: 300 12px/1.5 var(--font-ui); color: #CFC5B3; pointer-events: none; transition: color 1.2s ease; }
+.sb-hall.complete .sb-status { color: #F4E7C8; }
+.sb-up { position: absolute; right: 8px; bottom: 6px; z-index: 2; min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: #CFC5B3; font: 300 12px/1 var(--font-ui); cursor: pointer; }
+.sb-up:active { opacity: 0.6; }
+/* 빛기둥: 가운데에서 양옆으로 넓어진다. 길이는 넓어질 때와 좁아질 때 JS가 정한다 */
+.sb-core, .sb-poolw { transition-property: transform, opacity; transition-duration: 750ms; transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+/* 다 채우면 ◐가 있어도 빛기둥은 끝까지 열린다 */
+.sb-hall.complete :is(.sb-core, .sb-poolw) { transform: scaleX(1) !important; }
+.sb-merged { opacity: 0; transition: opacity 900ms cubic-bezier(0.45, 0, 0.55, 1); }
+.sb-hall.complete .sb-merged { opacity: 1; }
+.sb-lightvar { transition: opacity 700ms ease; }
+.sb-pool { transform-box: fill-box; transform-origin: center; transition: opacity 600ms ease, transform 1100ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+.sb-hall.complete .sb-pool { transform: scale(1.28, 1.18); }
+.sb-glow { transform-box: fill-box; transform-origin: center; transition: opacity 900ms ease, transform 900ms cubic-bezier(0.45, 0, 0.55, 1); }
+.sb-hall.flare .sb-glow { transform: scale(1.4); }
+.sb-word-face { fill: #34302A; transition: fill 900ms ease; }
+.sb-word-face.on { fill: #9A8D72; }
+.sb-word-ink { mix-blend-mode: multiply; opacity: 0.22; transition: opacity 800ms ease; }
+.sb-word-ink.on { opacity: 0.78; }
+.sb-word-edge { mix-blend-mode: screen; opacity: 0.1; transition: opacity 800ms ease; }
+.sb-word-edge.on { opacity: 0.45; }
+.sb-mote { animation-name: sbMote; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes sbMote { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(12px, -90px); opacity: 0; } }
+.sb-hall.instant *, .screen.reduce .sb-hall * { transition: none !important; }
+.screen.reduce .sb-mote { animation: none; opacity: 0; }
+
+/* 달력: 둥근 천장을 바로 아래에서 올려다본다. 하루가 부채꼴 하나, 습관이 고리 하나, 한 날의 칸에만 빛이 새어 든다 */
+.screen[data-space="sublime"] :is(#moGrid, #moStates) { display: none; }
+.screen[data-space="sublime"] .sb-dome { display: grid; gap: 4px; margin: 0 -20px; }
+.sb-dome-sky { border-radius: 8px; }
+.sb-dome-sky:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sb-dome-sky svg { display: block; width: 100%; height: auto; }
+.sb-dome .wedge { fill: transparent; cursor: pointer; }
+.sb-dome .dome-labels .on { fill: #F1E6CC; font-weight: 600; }
+.sb-dome-nav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; padding: 0 20px; }
+.sb-dome-nav p { margin: 0; text-align: center; font: 500 14px/1.4 var(--font-ui); color: var(--text); }
+.screen[data-space="sublime"] .sb-dome-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; margin: 0; padding: 0; font: 12px/1.5 var(--font-ui); color: var(--text-soft); }
+.sb-dome-legend li { display: inline-flex; align-items: center; gap: 5px; }
+.sb-dome-legend svg { width: 14px; height: 14px; }
+.screen[data-space="sublime"] .sb-dome-order { display: block; margin: 0; font: 12px/1.5 var(--font-ui); color: var(--text-soft); }
+
 /* ───── 시연 조절 패널 ───── */
 .panel { min-width: 0; display: grid; gap: 26px; padding: 22px; border: 1px solid var(--line); border-radius: 4px; background: var(--sheet); }
 .panel h2 { margin: 0 0 10px; font: 500 12px/1.4 var(--font-data); letter-spacing: 0.08em; color: var(--porphyry); }
@@ -645,6 +755,7 @@ h1 { margin: 0; font-family: var(--font-voice); font-weight: 700; font-size: cla
 /* 안드로이드 앱(WebView): 시연용 도면과 조절 패널을 걷어 내고 휴대폰 화면만 화면 가득 둔다 */
 html.app, html.app body { height: 100%; }
 html.app body { overflow: hidden; background: #142133; }
+html.app[data-space="sublime"] body { background: #050608; }
 html.app .masthead, html.app .titleblock, html.app .panel, html.app .status { display: none; }
 html.app .wrap { display: block; max-width: none; padding: 0; }
 html.app .stage, html.app .device-col { display: block; }
@@ -679,6 +790,13 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
           <div class="status" aria-hidden="true"><span id="clock">12:30</span><span class="brand">HABITLOG</span></div>
 
           <section class="view view-day" id="viewDay" aria-label="오늘 페이지">
+            <!-- 테마 '압도하는 높이'의 오늘 장면. 천장의 눈에서 내려오는 빛기둥 하나가 오늘 한 만큼 가운데에서 양옆으로 넓어진다(theme-design.md) -->
+            <div class="sb-hall" id="sbHall">
+              <div class="sb-view" id="sbView" aria-hidden="true"></div>
+              <p class="sb-status" id="sbStatus" role="status" aria-live="polite"></p>
+              <button type="button" class="sb-up" id="sbUp">올려다보기</button>
+            </div>
+            <p class="sb-identity" id="sbIdentity"></p>
             <header class="day-head">
               <p class="date" id="dateLabel">오늘</p>
               <p class="greet" id="greet">좋은 하루예요</p>
@@ -773,10 +891,20 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
               <p class="edit-hint">보관한 습관은 오늘 목록과 링에서 빠지고, 지난 기록은 달력에 그대로 남아요. '다시 쓰기'를 누르면 오늘 목록으로 돌아와요.</p>
               <ul class="arch-list" id="archList"></ul>
             </section>
-            <p class="edit-hint">기록할 습관은 가장 중요한 몇 개면 충분해요. 습관은 6개까지 둘 수 있고, 링은 오늘 할 습관 수만큼 나뉘어요. '하는 요일'을 고르면 그 요일에만 오늘 목록에 나와요. '언제·어디서'에는 시각과 장소를, '무엇 다음에'에는 이미 매일 하는 일이나 앞선 습관을 골라요. 이어진 습관은 '루틴' 탭에서 하나의 길로 보여요. 그만두는 습관은 '보관'하면 지난 기록이 달력에 남아요.</p>
+            <p class="edit-hint">기록할 습관은 가장 중요한 몇 개면 충분해요. 습관은 6개까지 둘 수 있고, 링은 오늘 할 습관 수만큼 나뉘어요. '하는 요일'을 고르면 그 요일에만 오늘 목록에 나와요. '언제'에서 시각을 고르고 '어디서'에 장소를 적어요. '무엇 다음에'에는 이미 매일 하는 일이나 앞선 습관을 골라요. 2분 버전이 필요 없는 습관은 스위치를 끄면 ●만 기록해요. 이어진 습관은 '루틴' 탭에서 하나의 길로 보여요. 그만두는 습관은 '보관'하면 지난 기록이 달력에 남아요.</p>
             <div class="edit-foot">
               <button type="button" class="primary" id="editSaveBottom">저장하고 돌아가기</button>
             </div>
+            <section class="edit-theme" aria-labelledby="themeTitle">
+              <p class="edit-label" id="themeTitle">화면 테마</p>
+              <div class="theme-opts" role="radiogroup" aria-labelledby="themeTitle">
+                <input type="radio" name="space-pick" id="space-pantheon" value="pantheon" checked>
+                <label for="space-pantheon"><span class="theme-sw sw-pantheon" aria-hidden="true"></span><span class="theme-txt"><span class="theme-name">판테온</span><span class="theme-sub">기본 · 가운데 문장을 둘러싼 링</span></span></label>
+                <input type="radio" name="space-pick" id="space-sublime" value="sublime">
+                <label for="space-sublime"><span class="theme-sw sw-sublime" aria-hidden="true"></span><span class="theme-txt"><span class="theme-name">압도하는 높이</span><span class="theme-sub">빛기둥과 벽에 새긴 문장 · 어두운 화면</span></span></label>
+              </div>
+              <p class="edit-hint">고르면 바로 바뀌어요. 습관 저장과 따로 저장되고, 기록은 그대로예요.</p>
+            </section>
             <div class="edit-data">
               <p class="edit-label">기록 보관</p>
               <p class="edit-hint">기록은 이 휴대폰 안에 저장돼서 앱을 업데이트해도 그대로 남아요. 휴대폰을 바꾸거나 앱을 지우기 전에는 백업 파일로 내보내 두세요.</p>
@@ -827,6 +955,16 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
             </div>
             <div class="mo-filter" id="moFilter" role="group" aria-label="달력에서 볼 습관"></div>
             <div class="mo-grid" id="moGrid" role="group" aria-labelledby="moLabel"></div>
+            <div class="sb-dome" id="sbDome">
+              <div class="sb-dome-sky" id="sbDomeSky" tabindex="0" role="group" aria-label="둥근 천장의 날들. 왼쪽과 오른쪽 화살표로 날을 골라요"></div>
+              <div class="sb-dome-nav">
+                <button type="button" class="icon-btn" id="sbPrevDay" aria-label="전날">‹</button>
+                <p id="sbDomeDay"></p>
+                <button type="button" class="icon-btn" id="sbNextDay" aria-label="다음 날">›</button>
+              </div>
+            </div>
+            <ul class="sb-dome-legend" id="sbDomeLegend" aria-label="천장 읽는 법"></ul>
+            <p class="sb-dome-order" id="sbDomeOrder"></p>
             <ul class="mo-states" id="moStates" aria-label="타일 읽는 법"></ul>
             <section class="mo-detail" id="moDetail" aria-live="polite" aria-label="고른 날의 기록"></section>
             <button type="button" class="ghost" id="moWeek">이 주 돌아보기</button>
@@ -879,7 +1017,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
                   </ul>
                   <p class="law-sub">나쁜 습관 끊기 · 보이지 않게 만들어라</p>
                   <ul><li><span class="code">1.5</span><span>노출 줄이기: 나쁜 습관의 신호를 환경에서 치우기</span></li></ul>
-                  <p class="law-app"><b>이 앱에서는</b> 습관 편집의 '언제·어디서'가 실행 의도, '무엇 다음에'가 습관 쌓기예요. 이어 붙인 습관은 '루틴' 탭에서 하나의 길로 보여요. 앞으로 더할 알림도 이 문장을 그대로 따를 거예요.</p>
+                  <p class="law-app"><b>이 앱에서는</b> 습관 편집의 '언제'와 '어디서'가 실행 의도, '무엇 다음에'가 습관 쌓기예요. 이어 붙인 습관은 '루틴' 탭에서 하나의 길로 보여요. 앞으로 더할 알림도 이 문장을 그대로 따를 거예요.</p>
                 </div>
               </details>
               <details class="law">
@@ -1229,6 +1367,13 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
             <input type="radio" name="tod" id="tod-night" value="night"><label for="tod-night">밤</label>
           </div>
         </fieldset>
+        <fieldset class="seg">
+          <legend>테마</legend>
+          <div class="seg-options">
+            <input type="radio" name="space" id="space-p" value="pantheon" checked><label for="space-p">판테온</label>
+            <input type="radio" name="space" id="space-s" value="sublime"><label for="space-s">압도하는 높이</label>
+          </div>
+        </fieldset>
         <div class="switches">
           <label class="switch" for="optReduce"><span>동작 줄이기</span><input type="checkbox" id="optReduce"></label>
           <label class="switch" for="optSound"><span>소리 켜기</span><input type="checkbox" id="optSound"></label>
@@ -1249,7 +1394,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
           <li>습관을 누르면 한 표가 채워져요(●). '2분'을 누르거나 습관을 길게 누르면 반쪽만 채워져요(◐).</li>
           <li>기울어진 습관은 어제 ✕로 기록한 습관이에요. 2분 버전으로 기록하면 다시 똑바로 서요.</li>
           <li>습관을 모두 채우면 위에서 빛이 내려와요. 하루에 한 번만 일어나요.</li>
-          <li>'편집'을 누르면 습관의 이름, 2분 버전, 언제·어디서, 무엇 다음에를 고치고 습관을 추가, 삭제하거나 순서를 바꿀 수 있어요. 가운데 문장을 바꿔 저장하면 링 한가운데에 새로 새겨져요.</li>
+          <li>'편집'을 누르면 습관의 이름, 2분 버전(필요 없으면 끄기), 언제(시각), 어디서(장소), 무엇 다음에를 고치고 습관을 추가, 삭제하거나 순서를 바꿀 수 있어요. 가운데 문장을 바꿔 저장하면 링 한가운데에 새로 새겨져요.</li>
           <li>'루틴' 탭에서는 이미 하는 일 다음에 이어 붙인 습관이 하나의 길로 보여요. 앞 습관을 마치면 다음 습관까지 길이 밝아져요.</li>
           <li>'달력' 탭에서는 한 달 동안 얼마나 지켰는지 타일 무늬로 봐요. 습관을 하나 고르면 그 습관만, 날짜를 누르면 그날의 기록이 보여요.</li>
           <li>'원칙' 탭에서 아토믹 해빗의 원칙과, 각 원칙이 이 앱의 어디에 쓰였는지 볼 수 있어요.</li>
@@ -1402,7 +1547,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
      습관, 가운데 문장, 날마다의 기록을 한 덩어리(db)로 저장한다.
      앱에서는 기기 안의 파일(HabitLogNative)에 쓰고 이 페이지의 저장소에도 한 벌 둔다. 웹에서는 이 브라우저에만 둔다.
      앱 파일은 업데이트해도 그대로 남는다. 나중 버전이 만든 모르는 칸이 있어도 지우지 않고 그대로 다시 쓴다.
-     db = { schema, identity, habits: [...], days: { "YYYY-MM-DD": { s: { 습관uid: 상태 }, mood, notes, closed, edited, leftOpen } } }
+     db = { schema, identity, habits: [...], days: { "YYYY-MM-DD": { s: { 습관uid: 상태 }, mood, notes, closed, edited, leftOpen } }, settings: { theme } }
      edited(나중에 고친 날)와 leftOpen(어제 덮기에서 그대로 둔 날)은 0.6.0에서 더한 선택 칸이다. 옛 버전도 날짜 칸의 모르는 칸을
      그대로 두므로 SCHEMA는 4 그대로다 */
   let db = null;
@@ -1451,6 +1596,52 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     return days.length === 7 ? [] : days;
   }
   const validHabit = (h) => h && typeof h === "object" && typeof h.name === "string" && h.name.trim();
+  // 시간 칸은 "07:30"처럼 24시간 표기로 저장한다
+  function cleanTime(v) {
+    const m = /^(\d{2}):(\d{2})$/.exec(String(v || ""));
+    return m && +m[1] < 24 && +m[2] < 60 ? m[0] : "";
+  }
+  // 화면에는 오전 7:30, 오후 9:05처럼
+  function timeLabel(t) {
+    const m = /^(\d{2}):(\d{2})$/.exec(cleanTime(t));
+    if (!m) return "";
+    const hh = +m[1];
+    return (hh < 12 ? "오전 " : "오후 ") + (hh % 12 || 12) + ":" + m[2];
+  }
+  // 예전 판은 언제와 어디서를 한 칸에 적었다('아침 7시 부엌에서'). 편집 화면을 열 때 시간과 장소로 나눠 채워 두고, 저장해야 바뀐다.
+  // 오전인지 오후인지 알 수 없는 '7시'는 시간으로 옮기지 않고 장소 칸에 그대로 둔다
+  function splitWhen(text) {
+    const src = String(text || "").trim();
+    const m = /(오전|오후|아침|저녁|밤|새벽|낮|점심)?\s*(\d{1,2})(?::(\d{2})|\s*시(?:\s*(반)|\s*(\d{1,2})\s*분)?)(?:\s*(?:쯤|경))?(?:\s*에)?/.exec(src);
+    if (!m) return { time: "", place: src.slice(0, 30) };
+    const cue = m[1] || "", colon = m[3] !== undefined;
+    let hh = +m[2];
+    const mm = colon ? +m[3] : m[4] ? 30 : m[5] ? +m[5] : 0;
+    if (!cue && !colon && hh <= 12) return { time: "", place: src.slice(0, 30) };
+    if (hh <= 12) {
+      if (cue === "오후") hh = hh === 12 ? 12 : hh + 12;
+      else if (cue === "저녁") hh = hh === 12 ? 0 : hh + 12;
+      else if (cue === "밤") hh = hh === 12 ? 0 : hh >= 6 ? hh + 12 : hh;
+      else if (cue === "낮" || cue === "점심") hh = hh <= 6 ? hh + 12 : hh;
+      else if (cue && hh === 12) hh = 0;
+    }
+    if (hh > 23 || mm > 59) return { time: "", place: src.slice(0, 30) };
+    const place = (src.slice(0, m.index) + " " + src.slice(m.index + m[0].length)).replace(/\s+/g, " ").replace(/^[\s,·]+|[\s,·]+$/g, "").replace(/^매일\s*/, "");
+    return { time: String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0"), place: place.slice(0, 30) };
+  }
+  // 2분 버전을 끈 습관은 ◐ 없이 ●만 기록한다
+  function hasMini(h) { return !h || h.noMini !== true; }
+  // 언제·어디서를 짧은 말 조각으로: 시간, (withCue면) 무엇 다음에, 장소. 새 칸이 비어 있으면 예전 한 칸을 그대로
+  function whenParts(h, habits, withCue) {
+    const parts = [];
+    const t = timeLabel(h.time);
+    if (t) parts.push(t);
+    const cue = withCue ? anchorLabel(h, habits) : "";
+    if (cue) parts.push(cue + " 다음에");
+    if (h.place) parts.push(h.place);
+    else if (!t && !cue && h.when) parts.push(h.when);
+    return parts;
+  }
   // 습관 하나를 다듬는다. 앱이 아는 칸은 고쳐 쓰고, 모르는 칸(나중 버전이 더한 칸)은 그대로 둔다
   function cleanHabit(h, seen) {
     let uid = String(h.uid || "").replace(/[^a-zA-Z0-9_-]/g, "");
@@ -1460,13 +1651,20 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     let afterText = String(h.afterText || "").slice(0, 24);
     // 이전 시제품은 '양치한 다음'을 언제·어디서 칸에 적었다. 그런 문장은 '무엇 다음에'로 옮긴다
     if (!("afterText" in h) && !h.afterUid && /다음에?$/.test(when.trim())) { afterText = when.trim().slice(0, 24); when = ""; }
-    return Object.assign({}, h, {
+    const out = Object.assign({}, h, {
       uid: uid, name: String(h.name).trim().slice(0, 24), mini: String(h.mini || "").slice(0, 30), when: when,
       afterUid: String(h.afterUid || "").replace(/[^a-zA-Z0-9_-]/g, ""), afterText: afterText,
       motif: Number.isInteger(h.motif) ? h.motif : -1,
       since: isDayKey(h.since) ? String(h.since) : "",
       weekdays: cleanWeekdays(h.weekdays),
     });
+    // 시간, 장소, 2분 버전 끄기는 쓸 때만 칸을 둔다(빈 칸을 더하지 않아서 예전 기록이 켤 때마다 바뀌지 않는다)
+    const time = cleanTime(h.time);
+    if (time) out.time = time; else delete out.time;
+    const place = String(h.place || "").trim().slice(0, 30);
+    if (place) out.place = place; else delete out.place;
+    if (h.noMini === true) out.noMini = true; else delete out.noMini;
+    return out;
   }
   function cleanHabits(list, seen) {
     const taken = seen || new Set();
@@ -1519,6 +1717,8 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
       });
     }
     out.months = months;
+    // 화면 설정(0.7.0): 지금은 테마 하나뿐이다. 없어도 되는 칸이라 형식을 올리지 않는다. 모르는 칸은 그대로 둔다
+    if (out.settings !== undefined && (!out.settings || typeof out.settings !== "object" || Array.isArray(out.settings))) delete out.settings;
     return out;
   }
   // 0.1.x는 습관 목록과 '오늘 하루'만 따로 저장했다. 예시 습관 그대로였다면 빈 상태로 시작한다
@@ -1667,6 +1867,12 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     state.oculusShown = !!(r && r.oculus);
   }
 
+  // 테마: 기록과 동작은 같고 색, 글꼴, 오늘의 장면, 달력의 무늬만 다르다(theme-design.md)
+  const THEMES = {
+    pantheon: { name: "판테온", sub: "가운데 문장을 둘러싼 링" },
+    sublime: { name: "압도하는 높이", sub: "빛기둥과 벽에 새긴 문장" },
+  };
+  const themeOf = (d) => (d && d.settings && THEMES[d.settings.theme] ? d.settings.theme : "pantheon");
   db = loadDb();
   const reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   const state = {
@@ -1676,6 +1882,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     today: {},
     mood: null,
     reduce: reduceQuery ? reduceQuery.matches : false,
+    theme: themeOf(db),
     sound: false,
     oculusShown: false,
     oculusPending: false,
@@ -1770,7 +1977,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
       opts.className = "close-opts";
       opts.setAttribute("role", "radiogroup");
       opts.setAttribute("aria-label", h.name + ", 어제 기록");
-      YD_OPTS.forEach((pair) => {
+      YD_OPTS.filter((pair) => pair[0] !== "half" || hasMini(h) || st === "half").forEach((pair) => {
         const id = "yd-" + h.uid + "-" + pair[0];
         const input = document.createElement("input");
         input.type = "radio"; input.name = "yd-" + h.uid; input.id = id; input.value = pair[0];
@@ -1935,6 +2142,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     const v = state.identity.trim();
     $("#identity .kicker").hidden = !v;
     $("#identityLine").textContent = v ? v + " 사람이다" : "되고 싶은 나를 적어 보세요";
+    $("#sbIdentity").textContent = v ? "나는 " + v + " 사람이다" : "되고 싶은 나를 적어 보세요";
   }
   /* 첫 장의 마지막 장면: 새 문장이 링 한가운데에 자리를 잡는다(설계서 3.1절) */
   function enshrine() {
@@ -1977,35 +2185,56 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
       li.className = "habit";
       const main = document.createElement("button");
       main.type = "button"; main.className = "habit-main"; main.id = "habit-" + h.uid;
-      main.innerHTML = '<span class="mark"></span><span class="habit-text"><span class="habit-name"></span><span class="habit-mini"></span></span>';
+      main.innerHTML = '<span class="mark"></span><span class="habit-text"><span class="habit-name"></span><span class="habit-when"></span><span class="habit-mini"></span></span>';
       main.querySelector(".habit-name").textContent = h.name;
-      // 무엇 다음에 하는지가 가장 강한 신호라서 먼저 보여 준다. 없으면 언제·어디서
-      const parts = [];
-      if (h.weekdays && h.weekdays.length) parts.push(weekdayLabel(h.weekdays));
-      const cue = anchorLabel(h, state.habits);
-      if (cue) parts.push(cue + " 다음에");
-      else if (h.when) parts.push(h.when);
-      if (h.mini) parts.push("2분 버전: " + h.mini);
+      // 이름 아래는 한 줄에 한 가지씩. 첫 줄은 언제·어디서: 시간(굵게), 무엇 다음에, 장소, 하는 요일
+      const whenEl = main.querySelector(".habit-when");
+      const tl = timeLabel(h.time);
+      const wparts = whenParts(h, state.habits, true);
+      if (h.weekdays && h.weekdays.length) wparts.push(weekdayLabel(h.weekdays));
+      wparts.forEach((part, i) => {
+        if (i) whenEl.append(" · ");
+        if (i === 0 && tl && part === tl) {
+          const strong = document.createElement("span");
+          strong.className = "habit-time"; strong.textContent = part;
+          whenEl.append(strong);
+        } else whenEl.append(part);
+      });
+      whenEl.hidden = !wparts.length;
+      // 둘째 줄은 2분 버전. 끈 습관은 줄도 '2분' 단추도 없다
       const mini = main.querySelector(".habit-mini");
-      mini.textContent = parts.join(" · ");
-      mini.hidden = !parts.length;
-      const half = document.createElement("button");
-      half.type = "button"; half.className = "habit-half"; half.id = "half-" + h.uid; half.textContent = "2분";
-      half.setAttribute("aria-label", h.name + ", 2분 버전으로 기록");
+      const withMini = hasMini(h);
+      if (withMini && h.mini) {
+        const tag = document.createElement("span");
+        tag.className = "habit-tag"; tag.textContent = "2분";
+        mini.append(tag, " " + h.mini);
+      }
+      mini.hidden = !(withMini && h.mini);
+      li.classList.toggle("no-mini", !withMini);
+      let half = null;
+      if (withMini) {
+        half = document.createElement("button");
+        half.type = "button"; half.className = "habit-half"; half.id = "half-" + h.uid; half.textContent = "2분";
+        half.setAttribute("aria-label", h.name + ", 2분 버전으로 기록");
+      }
       const note = document.createElement("p");
       note.className = "tilt-note";
       const noteText = document.createElement("span");
-      noteText.textContent = (h.weekdays && h.weekdays.length ? "지난번엔" : "어제는") + " ✕였어요. 오늘은 ◐라도.";
+      noteText.textContent = (h.weekdays && h.weekdays.length ? "지난번엔" : "어제는") + " ✕였어요. " + (withMini ? "오늘은 ◐라도." : "오늘 다시 이어 가요.");
       const fix = document.createElement("button");
       fix.type = "button"; fix.className = "link-btn"; fix.textContent = "2분 버전으로 세우기";
-      note.append(noteText, fix);
-      li.append(main, half, note);
+      note.append(noteText);
+      if (withMini) note.append(fix);
+      li.append(main);
+      if (half) li.append(half);
+      li.append(note);
       list.append(li);
       rows[h.uid] = { li: li, main: main, half: half, note: note };
 
       let timer = null, longPressed = false;
       main.addEventListener("pointerdown", () => {
         longPressed = false;
+        if (!withMini) return;
         timer = setTimeout(() => { longPressed = true; setHabit(h, "half"); }, 520);
       });
       ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => main.addEventListener(ev, () => clearTimeout(timer)));
@@ -2014,7 +2243,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
         if (longPressed) { e.preventDefault(); longPressed = false; return; }
         toggleFull(h);
       });
-      half.addEventListener("click", () => setHabit(h, stateOf(h) === "half" ? "empty" : "half"));
+      if (half) half.addEventListener("click", () => setHabit(h, stateOf(h) === "half" ? "empty" : "half"));
       fix.addEventListener("click", () => setHabit(h, "half"));
     });
   }
@@ -2030,15 +2259,16 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     const r = rows[h.uid];
     if (!r) return;
     const st = stateOf(h);
+    r.li.dataset.st = st;
     r.main.querySelector(".mark").innerHTML = markSvg(st);
     r.main.setAttribute("aria-pressed", String(st === "full"));
     r.main.setAttribute("aria-label", h.name + ", 지금 상태 " + stateWord[st] + ". 누르면 " + (st === "full" ? "취소" : "했다로 기록"));
-    r.half.setAttribute("aria-pressed", String(st === "half"));
+    if (r.half) r.half.setAttribute("aria-pressed", String(st === "half"));
     const tilted = isTilted(h);
     r.li.classList.toggle("tilted", tilted);
     r.note.hidden = !tilted;
   }
-  function updateAll() { state.habits.forEach(updateRow); updateRing(); updateRoutine(); }
+  function updateAll() { state.habits.forEach(updateRow); updateRing(); updateRoutine(); updateHall(false); }
   function rebuildDay() {
     renderYesterdayCard();
     renderWeekCard();
@@ -2046,6 +2276,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     renderMonthCards();
     renderIdentity();
     buildRing();
+    buildHall();
     buildHabits();
     buildRoutine();
     updateAll();
@@ -2062,6 +2293,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     updateRow(h);
     updateRing();
     updateRoutine();
+    updateHall(true);
     if (next === "full") {
       burst(h); haptic("light"); sounds.vote();
       log("습관 체크 ●", h.name + " · 한 표가 채워짐, 판테온의 중심", spec.vote, "light");
@@ -2092,6 +2324,9 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     const hs = todayHabits();
     const done = hs.length > 0 && hs.every((h) => isDone(stateOf(h)));
     ringWrap.classList.toggle("complete", done);
+    // 압도하는 높이: 오늘 처음 다 채운 순간은 fireOculus가 하루 한 번의 장면을 연다. 그 밖에는 장면의 상태만 맞춘다
+    const firing = done && !state.oculusShown && !silent && state.view === "day";
+    if (state.theme === "sublime" && !firing) hallSetComplete(done, false, !!silent);
     if (!done) { state.oculusPending = false; return; }
     if (state.oculusShown || silent) return;
     // 오쿨루스의 빛은 가운데 문장 위로 내려온다. 다른 페이지에서 마쳤다면 오늘 페이지로 돌아올 때까지 아껴 둔다
@@ -2102,11 +2337,16 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     state.oculusShown = true;
     state.oculusPending = false;
     playOculus();
-    haptic("success"); sounds.complete();
-    log("오늘 모두 완료", "오쿨루스의 빛이 내려와 가운데 문장을 감쌈, 하루 한 번", spec.oculus, "success");
+    if (state.theme === "sublime") {
+      log("오늘 모두 완료", "빛기둥이 끝까지 넓어져 가장 밝아지고, 천장의 눈까지 올려다봤다가 문장을 읽으며 내려옴, 하루 한 번", SB.land + SB.rest + SB.up + SB.hold + SB.down, "success");
+    } else {
+      haptic("success"); sounds.complete();
+      log("오늘 모두 완료", "오쿨루스의 빛이 내려와 가운데 문장을 감쌈, 하루 한 번", spec.oculus, "success");
+    }
     saveToday();
   }
   function playOculus() {
+    if (state.theme === "sublime") { hallSetComplete(true, true, false); return; }
     if (state.reduce) return;
     const s = screenEl.getBoundingClientRect(), r = ringWrap.getBoundingClientRect();
     const y = r.top - s.top + r.height / 2 - 75;
@@ -2115,6 +2355,444 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     void oculus.offsetWidth;
     oculus.classList.add("play");
   }
+
+  /* ── 테마 ── */
+  // instant: 앱을 열 때처럼 이전 화면이 없으면 색이 바뀌는 전환 없이 바로 그 테마로 그린다(밝은 화면이 잠깐 비치지 않게)
+  function applyTheme(instant) {
+    if (instant) screenEl.style.transition = "none";
+    screenEl.dataset.space = state.theme;
+    document.documentElement.dataset.space = state.theme;
+    if (instant) { void screenEl.offsetWidth; requestAnimationFrame(() => { screenEl.style.transition = ""; }); }
+    if (state.theme === "sublime") loadSublimeFont(); else cancelJourney();
+  }
+  function renderThemePicker() {
+    $$('input[name="space-pick"], input[name="space"]').forEach((r) => { r.checked = r.value === state.theme; });
+  }
+  function setTheme(name, withLog) {
+    if (!THEMES[name] || state.theme === name) { renderThemePicker(); return; }
+    state.theme = name;
+    const settings = Object.assign({}, db.settings);
+    if (name === "pantheon") delete settings.theme; else settings.theme = name;
+    if (Object.keys(settings).length) db.settings = settings; else delete db.settings;
+    saveDb();
+    applyTheme();
+    renderThemePicker();
+    rebuildDay();
+    checkAllDone(true);
+    applyMood(false);
+    if (state.view === "month") renderMonth(false);
+    if (withLog) {
+      haptic("selection");
+      log("테마", THEMES[name].name + " · " + THEMES[name].sub, 0, "selection");
+    }
+  }
+  $$('input[name="space-pick"], input[name="space"]').forEach((r) => r.addEventListener("change", () => { if (r.checked) setTheme(r.value, true); }));
+  // 압도하는 높이의 새긴 글자와 제목 글꼴. 이 테마를 고를 때만 받는다
+  function loadSublimeFont() {
+    if (document.getElementById("sbFont")) return;
+    const l = document.createElement("link");
+    l.id = "sbFont"; l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500;900&display=swap";
+    document.head.append(l);
+  }
+
+  /* ── 압도하는 높이: 오늘의 장면 ──
+     사람보다 훨씬 큰 공간의 바닥에서 위를 올려다본다. 천장의 눈(오쿨루스)에서 바닥까지 하나의 빛기둥이 내려온다.
+     아무것도 하지 않은 날에는 실 같은 빛 한 줄이고, 오늘 할 습관을 하나 할 때마다(◐는 절반) 빛이 가운데에서 양옆으로
+     넓어지며 밝아진다(CIE 명도 L* 22 → 62). 다 채우면 88까지 밝아지고, 하루 한 번 시선이 천장까지 올라갔다가
+     벽의 문장을 읽으며 내려온다. 근거와 수치는 theme-design.md */
+  // threadW: 0개일 때 빛의 폭(전체 폭에 대한 비율). grow/shrink: 넓어지고 좁아지는 시간. land: 넓어진 빛이 바닥에 내려앉아 웅덩이가 밝아지는 때
+  // rest: 다 채운 뒤 올려다보기 전의 숨. word: 새긴 글자의 크기(휴대폰에서 시각 2° 안팎), wordTop: 첫 줄의 높이(천장 바로 아래), wordGap: 줄 사이
+  const SB = { W: 390, ocY: 112, L: { base: 10, thread: 22, full: 62, peak: 88, pool: 92 }, threadW: 0.08, grow: 750, shrink: 380, land: 520, rest: 450, up: 2200, hold: 700, down: 1900, word: 56, wordTop: 860, wordGap: 84 };
+  // 어두운 바탕(sRGB 0.035) 위에 빛(sRGB 0.97)을 얹어 명도 L*가 되게 하는 불투명도. 브라우저는 sRGB 값끼리 섞는다
+  function alphaForL(L) {
+    const Y = L > 8 ? Math.pow((L + 16) / 116, 3) : L / 903.3;
+    const v = Y <= 0.0031308 ? 12.92 * Y : 1.055 * Math.pow(Y, 1 / 2.4) - 0.055;
+    return Math.max(0, Math.min(1, (v - 0.035) / (0.97 - 0.035)));
+  }
+  // 이미 a만큼 밝은 곳에 얹어 합이 total이 되게 하는 불투명도
+  const overAlpha = (total, a) => Math.max(0, Math.min(1, 1 - (1 - total) / (1 - a)));
+  // base: 빛이 닿을 수 있는 전체 폭을 희미하게(남은 자리). merged: 다 채운 빛기둥(L* 62) 위에 얹어 88이 되게
+  const SBA = { base: alphaForL(SB.L.base), merged: overAlpha(alphaForL(SB.L.peak), alphaForL(SB.L.full)) };
+  const hallBox = $("#sbHall"), hallView = $("#sbView");
+  const hall = { built: false, H: 0, floorY: 0, uids: [], core: null, poolw: null, p: null, words: [], journey: null, finTimer: 0, lightTimer: 0 };
+  const sbRand = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  // 벽에 새길 줄: '나는 … 사람이다'를 말마디로 나눠 한 줄에 하나씩. 말 중간에서 끊지 않는다
+  function sbLines() {
+    const id = state.identity.trim();
+    return ["나는"].concat(id ? id.split(/\s+/) : [], ["사람이다"]).filter(Boolean).slice(0, 12);
+  }
+  function buildHall() {
+    cancelJourney();
+    clearTimeout(hall.finTimer); clearTimeout(hall.lightTimer);
+    hallBox.classList.remove("complete", "flare");
+    if (state.theme !== "sublime") { hallView.innerHTML = ""; hall.built = false; return; }
+    const hs = todayHabits();
+    const lines = sbLines();
+    const n = lines.length;
+    // 새긴 문장은 천장 바로 아래부터 내려오고, 바닥은 그 아래로 넉넉히 떨어져 있어 기본 화면에는 글자가 보이지 않는다
+    const floorY = Math.max(1700, SB.wordTop + (n - 1) * SB.wordGap + 420);
+    const H = floorY + 170;
+    const botY = floorY + 82;
+    hall.H = H; hall.floorY = floorY; hall.uids = hs.map((h) => h.uid);
+    const f1 = (v) => Math.round(v * 10) / 10;
+    // 천장: 눈(오쿨루스)을 둘러싼 고리와 갈빗대. 아래에서 비스듬히 올려다봐서 고리가 커지며 내려온다
+    const ringOf = (k) => ({ cy: SB.ocY + 30 * k, rx: 44 + 36 * k, ry: 15 + 11 * k });
+    let rings = "", ringHi = "", ribs = "";
+    for (let k = 1; k <= 14; k++) {
+      const r = ringOf(k);
+      rings += "M" + (195 - r.rx) + " " + r.cy + "a" + r.rx + " " + r.ry + " 0 1 0 " + 2 * r.rx + " 0a" + r.rx + " " + r.ry + " 0 1 0 " + -2 * r.rx + " 0";
+      ringHi += "M" + (195 - r.rx) + " " + (r.cy + 2.5) + "a" + r.rx + " " + r.ry + " 0 1 0 " + 2 * r.rx + " 0";
+    }
+    for (let j = 0; j < 28; j++) {
+      const a = (2 * Math.PI * j) / 28;
+      for (let k = 1; k <= 14; k++) { const r = ringOf(k); ribs += (k === 1 ? "M" : "L") + f1(195 + r.rx * Math.cos(a)) + " " + f1(r.cy + r.ry * Math.sin(a)); }
+    }
+    let dentils = "";
+    for (let x = 2; x < 390; x += 9) dentils += "M" + x + " 661h5v9h-5Z";
+    // 벽의 돌: 같은 크기의 돌이 몇 단인지 세다 보면 높이가 느껴진다
+    const colBot = floorY - 40;
+    let joints = "";
+    for (let y = 760, row = 0; y < colBot; y += 80, row++) {
+      joints += "M64 " + y + "H326";
+      for (let x = 64 + (row % 2 ? 43 : 87); x < 326; x += 87) joints += "M" + x + " " + y + "V" + Math.min(y + 80, colBot);
+    }
+    let flutes = "", flutesHi = "";
+    for (let x = -42; x < 64; x += 9) { flutes += "M" + x + " 752V" + colBot; flutesHi += "M" + (x + 2) + " 752V" + colBot; }
+    for (let x = 330; x < 436; x += 9) { flutes += "M" + x + " 752V" + colBot; flutesHi += "M" + (x - 2) + " 752V" + colBot; }
+    // 바닥: 눈높이가 바닥 바로 위라서 바닥 줄이 짧게 모인다
+    const vy = floorY - 12;
+    let floor = "";
+    for (let m = 0; m <= 16; m++) { const xb = -440 + 80 * m; floor += "M" + f1(195 + (xb - 195) * (12 / (H - vy))) + " " + floorY + "L" + xb + " " + H; }
+    for (let k = 0; k <= 24; k++) { const y = vy + (H - vy) / (1 + 0.55 * k); if (y > floorY + 1) floor += "M0 " + f1(y) + "H390"; }
+    // 빛기둥: 천장의 눈에서 바닥의 웅덩이까지. 가운데 세로줄(x 195)을 축으로 넓어진다
+    const topL = 151, topW = 88, botL = 120, botW = 150;
+    const poly = (s0, s1) => f1(topL + topW * s0) + "," + SB.ocY + " " + f1(topL + topW * s1) + "," + SB.ocY + " " + f1(botL + botW * s1) + "," + botY + " " + f1(botL + botW * s0) + "," + botY;
+    let defs = '<defs>' +
+      '<linearGradient id="sbAir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14161B"/><stop offset="0.22" stop-color="#07080B"/><stop offset="0.86" stop-color="#060709"/><stop offset="1" stop-color="#0B0C0F"/></linearGradient>' +
+      '<linearGradient id="sbColL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0A0B0E"/><stop offset="0.75" stop-color="#121419"/><stop offset="1" stop-color="#2A2B2E"/></linearGradient>' +
+      '<linearGradient id="sbColR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0A0B0E"/><stop offset="0.75" stop-color="#121419"/><stop offset="1" stop-color="#2A2B2E"/></linearGradient>' +
+      '<linearGradient id="sbBeamX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF1D8" stop-opacity="0"/><stop offset="0.16" stop-color="#FFF1D8" stop-opacity="0.75"/><stop offset="0.5" stop-color="#FFF8EA"/><stop offset="0.84" stop-color="#FFF1D8" stop-opacity="0.75"/><stop offset="1" stop-color="#FFF1D8" stop-opacity="0"/></linearGradient>' +
+      '<radialGradient id="sbGlow"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.75"/><stop offset="0.35" stop-color="#FFF4DC" stop-opacity="0.28"/><stop offset="1" stop-color="#FFF4DC" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="sbPool"><stop offset="0" stop-color="#FFF2D6"/><stop offset="0.5" stop-color="#FFE7C2" stop-opacity="0.35"/><stop offset="1" stop-color="#FFE7C2" stop-opacity="0"/></radialGradient>' +
+      '<filter id="sbBloom" x="-50%" y="-5%" width="200%" height="110%"><feGaussianBlur stdDeviation="7"/></filter>' +
+      '<clipPath id="sbDomeClip"><rect x="0" y="0" width="390" height="652"/></clipPath>';
+    defs += '</defs>';
+    let svg = '<svg viewBox="0 0 390 ' + H + '" focusable="false">' + defs +
+      '<rect width="390" height="' + H + '" fill="url(#sbAir)"/>' +
+      '<g clip-path="url(#sbDomeClip)"><path d="' + rings + '" fill="none" stroke="#101216" stroke-width="4"/>' +
+      '<path class="sb-lightvar" d="' + ringHi + '" fill="none" stroke="#3A3A3A" stroke-width="0.8" style="opacity: var(--sb-arch, 0.3)"/>' +
+      '<path d="' + ribs + '" fill="none" stroke="#0E1014" stroke-width="3"/>' +
+      '<path class="sb-lightvar" d="' + ribs + '" fill="none" stroke="#2C2D30" stroke-width="0.6" style="opacity: var(--sb-arch, 0.3)"/></g>' +
+      '<rect x="0" y="650" width="390" height="10" fill="#111317"/><path d="' + dentils + '" fill="#15171B"/><rect x="0" y="672" width="390" height="30" fill="#0C0D10"/>' +
+      '<path class="sb-lightvar" d="M0 650.5H390M0 671.5H390M0 702.5H390" fill="none" stroke="#34343A" stroke-width="0.7" style="opacity: var(--sb-arch, 0.3)"/>' +
+      '<path d="' + joints + '" fill="none" stroke="#0F1115" stroke-width="1.4"/>' +
+      '<path d="M-56 720H74V736H-56ZM316 720H446V736H316Z" fill="#15171B"/><path d="M-50 736H68L60 752H-42ZM322 736H440L432 752H330Z" fill="#121418"/>' +
+      '<rect x="-46" y="752" width="110" height="' + (colBot - 752) + '" fill="url(#sbColL)"/><rect x="326" y="752" width="110" height="' + (colBot - 752) + '" fill="url(#sbColR)"/>' +
+      '<path d="' + flutes + '" fill="none" stroke="#08090B" stroke-width="1.6"/>' +
+      '<path class="sb-lightvar" d="' + flutesHi + '" fill="none" stroke="#26282D" stroke-width="0.6" style="opacity: var(--sb-arch, 0.3)"/>' +
+      '<path d="M-50 ' + colBot + 'H68V' + (colBot + 20) + 'H-50ZM322 ' + colBot + 'H440V' + (colBot + 20) + 'H322Z" fill="#15171B"/>' +
+      '<path d="M-58 ' + (colBot + 20) + 'H76V' + floorY + 'H-58ZM314 ' + (colBot + 20) + 'H448V' + floorY + 'H314Z" fill="#111317"/>' +
+      '<rect x="0" y="' + floorY + '" width="390" height="' + (H - floorY) + '" fill="#090A0C"/>' +
+      '<path d="' + floor + '" fill="none" stroke="#121418" stroke-width="1"/>' +
+      '<g class="sb-words-back"></g><g class="sb-beam">';
+    const all = poly(0, 1);
+    const halo = "138," + SB.ocY + " 252," + SB.ocY + " 298," + botY + " 92," + botY;
+    // 빛이 닿을 수 있는 전체 폭은 희미하게 늘 보인다. 그 안에서 빛기둥(core)이 가운데에서 양옆으로 넓어진다
+    svg += '<polygon points="' + all + '" fill="url(#sbBeamX)" opacity="' + SBA.base.toFixed(3) + '"/>' +
+      '<g class="sb-core" style="transform-origin: 195px 0px; transform: scaleX(' + SB.threadW + '); opacity: 0">' +
+      '<polygon points="' + halo + '" fill="url(#sbBeamX)" opacity="0.35"/><polygon points="' + all + '" fill="url(#sbBeamX)"/></g>';
+    svg += '<g class="sb-merged"><polygon points="' + halo + '" fill="url(#sbBeamX)" opacity="' + (SBA.merged * 0.4).toFixed(3) + '"/>' +
+      '<polygon points="' + all + '" fill="url(#sbBeamX)" opacity="' + SBA.merged.toFixed(3) + '"/></g></g><g class="sb-words"></g>' +
+      '<ellipse class="sb-glow sb-lightvar" cx="195" cy="' + SB.ocY + '" rx="190" ry="80" fill="url(#sbGlow)" style="opacity: var(--sb-glow, 0.4)"/>' +
+      '<ellipse cx="195" cy="' + SB.ocY + '" rx="44" ry="15" fill="#FFF8EA"/>' +
+      '<g class="sb-poolw" style="transform-origin: 195px 0px; transform: scaleX(0.3)">' +
+      '<ellipse class="sb-pool sb-lightvar" cx="195" cy="' + botY + '" rx="150" ry="28" fill="url(#sbPool)" style="opacity: var(--sb-pool, 0.1)"/>' +
+      '<path class="sb-lightvar" d="M180 ' + (botY + 8) + 'L210 ' + (botY + 8) + 'L222 ' + (botY + 148) + 'L168 ' + (botY + 148) + 'Z" fill="#FFF0D2" style="opacity: calc(var(--sb-pool, 0.1) * 0.12)"/></g>';
+    // 빛 웅덩이 곁의 작은 사람: 공간의 크기를 재는 잣대
+    const fy = botY - 7;
+    const fig = "M231.8 " + (fy - 18) + "a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0ZM231.2 " + (fy - 14.5) + "H236.8L236.2 " + (fy - 7) + "L235.4 " + fy + "H234.6L234.1 " + (fy - 6) + "H233.9L233.4 " + fy + "H232.6L231.8 " + (fy - 7) + "Z";
+    svg += '<ellipse cx="234" cy="' + fy + '" rx="7" ry="1.5" fill="#000" opacity="0.7"/><path d="' + fig + '" fill="#020203"/>' +
+      '<path class="sb-lightvar" d="' + fig + '" fill="none" stroke="#FFE9C2" stroke-width="0.6" style="opacity: var(--sb-rim, 0)"/>';
+    const mr = sbRand(5);
+    let motesIn = "", motesOut = "";
+    for (let i = 0; i < 24; i++) {
+      const y = floorY - 560 + mr() * 600, t = (y - SB.ocY) / (botY - SB.ocY);
+      const x0 = topL + (botL - topL) * t, x1 = topL + topW + (botL + botW - topL - topW) * t;
+      const x = x0 + mr() * (x1 - x0);
+      const c = '<circle class="sb-mote" cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + (0.6 + mr() * 0.9).toFixed(2) + '" fill="#FFF1D6" style="animation-duration: ' + (7 + mr() * 6).toFixed(1) + 's; animation-delay: ' + (-mr() * 12).toFixed(1) + 's"/>';
+      if (Math.abs(x - 195) / ((x1 - x0) / 2) < 0.3) motesIn += c; else motesOut += c;
+    }
+    svg += '<g class="sb-lightvar" style="opacity: var(--sb-motes, 0)">' + motesIn + '</g><g class="sb-lightvar" style="opacity: var(--sb-motes-out, 0)">' + motesOut + '</g></svg>';
+    hallView.innerHTML = svg;
+    // 벽에 새긴 문장. 한 줄에 말 하나, 휴대폰에서 시각 2° 안팎의 크기로 새긴다(읽기가 가장 빠른 글자 크기 범위, Legge 외 1985).
+    // 빛이 위에서 온다고 여기는 눈의 버릇에 맞춰 홈의 윗면은 그늘지고 아랫단에 빛이 걸리게 그린다
+    const back = hallView.querySelector(".sb-words-back"), front = hallView.querySelector(".sb-words");
+    [back, front].forEach((g) => {
+      g.setAttribute("font-family", '"Noto Serif KR", "Gowun Batang", serif');
+      g.setAttribute("font-weight", "900");
+      g.setAttribute("text-anchor", "middle");
+      g.setAttribute("letter-spacing", "3");
+    });
+    hall.words = lines.map((w, i) => {
+      const size = Math.min(SB.word, Math.floor(250 / Math.max(2, Array.from(w).length)));
+      const y = SB.wordTop + i * SB.wordGap;
+      const mk = (dy, fill, op, cls) => {
+        const t = document.createElementNS(svgNS, "text");
+        t.setAttribute("x", "195"); t.setAttribute("y", String(y + dy)); t.setAttribute("font-size", String(size));
+        if (fill) t.setAttribute("fill", fill);
+        if (op) t.setAttribute("opacity", op);
+        if (cls) t.setAttribute("class", cls);
+        t.textContent = w;
+        return t;
+      };
+      // 벽면(face): 쉴 때는 어두운 돌, 빛을 받으면 따뜻한 돌빛. 빛기둥 앞에서는 그늘진 홈이 어둡게(ink, 곱하기), 홈의 아랫단에 빛이 걸린다(edge)
+      const face = mk(0, "", "", "sb-word-face");
+      const ink = mk(0, "#3B3024", "", "sb-word-ink");
+      const edge = mk(1.4, "#FFE7C0", "", "sb-word-edge");
+      back.append(mk(-1.2, "#000000", "0.9"), mk(1.4, "#4A443A", "0.5"), face);
+      front.append(ink, edge);
+      return { y: y, parts: [face, ink, edge] };
+    });
+    hall.core = hallView.querySelector(".sb-core");
+    hall.poolw = hallView.querySelector(".sb-poolw");
+    hall.p = null;
+    hall.built = true;
+    hallBox.classList.add("instant");
+    updateHall(false);
+    requestAnimationFrame(() => { hallToBottom(); requestAnimationFrame(() => hallBox.classList.remove("instant")); });
+  }
+  function hallLevels() {
+    return hall.uids.map((uid) => { const st = state.today[uid] || "empty"; return st === "full" ? 1 : st === "half" ? 0.5 : 0; });
+  }
+  // 오늘 한 만큼(◐는 절반) 빛기둥이 가운데에서 양옆으로 넓어지고 밝아진다. 비우면 다시 가운데로 좁아든다
+  function updateHall(animate) {
+    if (!hall.built) return;
+    const lv = hallLevels();
+    const p = lv.reduce((a, b) => a + b, 0) / Math.max(lv.length, 1);
+    const prev = hall.p === null ? p : hall.p;
+    hall.p = p;
+    const w = SB.threadW + (1 - SB.threadW) * p;
+    const dur = (p < prev ? SB.shrink : SB.grow) + "ms";
+    hall.core.style.transitionDuration = dur;
+    hall.core.style.transform = "scaleX(" + w.toFixed(3) + ")";
+    hall.core.style.opacity = overAlpha(alphaForL(SB.L.thread + (SB.L.full - SB.L.thread) * p), SBA.base).toFixed(3);
+    hall.poolw.style.transitionDuration = dur;
+    hall.poolw.style.transform = "scaleX(" + (0.3 + 0.7 * p).toFixed(3) + ")";
+    clearTimeout(hall.lightTimer);
+    // 바닥의 빛 웅덩이와 공간 전체의 밝기는 넓어진 빛이 바닥에 내려앉을 때 오른다(원인 다음에 결과)
+    if (animate && p > prev && !state.reduce) hall.lightTimer = setTimeout(hallVars, SB.land);
+    else hallVars();
+    hallStatus(lv);
+  }
+  function hallVars() {
+    if (!hall.built) return;
+    const lv = hallLevels(), n = Math.max(lv.length, 1);
+    const f = lv.reduce((a, b) => a + b, 0) / n;
+    const done = hallBox.classList.contains("complete");
+    const set = (k, v) => hallBox.style.setProperty(k, v.toFixed(3));
+    set("--sb-arch", done ? 1 : 0.25 + 0.55 * f);
+    set("--sb-glow", done ? 1 : 0.35 + 0.4 * f);
+    set("--sb-pool", alphaForL(done ? SB.L.pool : SB.L.base + (SB.L.full - SB.L.base) * f));
+    const ramp = (a, b) => Math.max(0, Math.min(1, (f - a) / (b - a)));
+    set("--sb-motes", done ? 1 : 0.9 * ramp(0.1, 0.4));
+    set("--sb-motes-out", done ? 1 : 0.85 * ramp(0.5, 0.9));
+    set("--sb-rim", done ? 1 : 0);
+  }
+  function hallStatus(lv) {
+    const n = lv.length, lit = lv.filter((v) => v > 0).length;
+    const done = n > 0 && lit === n && hallBox.classList.contains("complete");
+    $("#sbStatus").textContent = !n ? "오늘은 할 습관이 없는 날이에요" : done ? "빛이 가득 찼어요" : "빛을 보탠 습관 " + lit + " / " + n;
+  }
+  // 다 채움. play면 하루 한 번의 장면(가장 밝아진 빛, 천장까지 올라갔다가 문장을 읽으며 내려오기)을 연다
+  function hallSetComplete(done, play, instant) {
+    if (!hall.built) return;
+    clearTimeout(hall.finTimer);
+    if (!done) {
+      cancelJourney();
+      hallBox.classList.remove("complete", "flare");
+      hall.words.forEach((w) => w.parts.forEach((q) => q.classList.remove("on")));
+      hallVars();
+      hallStatus(hallLevels());
+      return;
+    }
+    const go = () => {
+      hallBox.classList.add("complete");
+      hallVars();
+      hallStatus(hallLevels());
+      if (play) { haptic("success"); sounds.complete(); }
+      if (play && !state.reduce) hall.finTimer = setTimeout(startJourney, SB.rest);
+      else hall.words.forEach((w) => w.parts.forEach((q) => q.classList.add("on")));
+    };
+    // 빛기둥이 끝까지 넓어진 뒤(SB.land) 가장 밝아진다
+    if (instant || state.reduce || hallBox.classList.contains("complete")) go();
+    else hall.finTimer = setTimeout(go, SB.land);
+  }
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  function hallTween(to, ms, onStep, done) {
+    const j = hall.journey;
+    if (!j) return;
+    const from = hallView.scrollTop, t0 = performance.now();
+    const step = (now) => {
+      if (hall.journey !== j) return;
+      const t = ms <= 1 ? 1 : Math.min(1, (now - t0) / ms);
+      hallView.scrollTop = from + (to - from) * easeInOut(t);
+      if (onStep) onStep();
+      if (t < 1) j.raf = requestAnimationFrame(step);
+      else if (done) done();
+    };
+    j.raf = requestAnimationFrame(step);
+  }
+  function startJourney() {
+    cancelJourney();
+    const max = hallView.scrollHeight - hallView.clientHeight;
+    if (max <= 0) { hall.words.forEach((w) => w.parts.forEach((q) => q.classList.add("on"))); return; }
+    const j = hall.journey = { raf: 0, timers: [] };
+    const scale = hallView.clientWidth / SB.W;
+    hallTween(0, SB.up, null, () => {
+      hallBox.classList.add("flare");
+      j.timers.push(setTimeout(() => {
+        hallBox.classList.remove("flare");
+        // 내려오며 지나는 줄부터 차례로 빛을 받는다. 위에서 아래로, 읽는 순서 그대로
+        hallTween(hallView.scrollHeight - hallView.clientHeight, SB.down, () => {
+          const reach = hallView.scrollTop + hallView.clientHeight * 0.6;
+          hall.words.forEach((w) => { if (w.y * scale <= reach) w.parts.forEach((q) => q.classList.add("on")); });
+        }, endJourney);
+      }, SB.hold));
+    });
+  }
+  function endJourney() {
+    hall.words.forEach((w) => w.parts.forEach((q) => q.classList.add("on")));
+    hallBox.classList.remove("flare");
+    hall.journey = null;
+    updateUpButton();
+  }
+  function cancelJourney() {
+    const j = hall.journey;
+    if (!j) return;
+    cancelAnimationFrame(j.raf);
+    j.timers.forEach(clearTimeout);
+    hall.journey = null;
+    hallBox.classList.remove("flare");
+    if (hallBox.classList.contains("complete")) hall.words.forEach((w) => w.parts.forEach((q) => q.classList.add("on")));
+  }
+  // 손을 대면 장면을 멈추고 그 자리에서 손에 넘긴다
+  ["pointerdown", "wheel", "touchstart"].forEach((ev) => hallView.addEventListener(ev, cancelJourney, { passive: true }));
+  function hallToBottom() {
+    if (!hall.built || hall.journey) return;
+    hallView.scrollTop = hallView.scrollHeight;
+    updateUpButton();
+  }
+  function updateUpButton() { $("#sbUp").textContent = hall.built && hallView.scrollTop < 40 ? "내려오기" : "올려다보기"; }
+  hallView.addEventListener("scroll", () => { if (!hall.journey) updateUpButton(); }, { passive: true });
+  $("#sbUp").addEventListener("click", () => {
+    if (!hall.built) return;
+    cancelJourney();
+    const atTop = hallView.scrollTop < 40;
+    hall.journey = { raf: 0, timers: [] };
+    hallTween(atTop ? hallView.scrollHeight - hallView.clientHeight : 0, state.reduce ? 1 : atTop ? 1500 : 2000, null, () => { hall.journey = null; updateUpButton(); });
+    haptic("selection");
+    log(atTop ? "내려오기" : "올려다보기", atTop ? "빛기둥을 따라 바닥으로" : "벽에 새긴 문장과 천장의 눈까지", state.reduce ? 0 : atTop ? 1500 : 2000, "selection");
+  });
+
+  /* ── 압도하는 높이: 달력의 둥근 천장 ──
+     바로 아래에서 올려다본 둥근 천장. 하루가 부채꼴 하나, 습관이 고리 하나(바깥 고리가 첫 습관)이고,
+     한 날의 칸에만 빛이 새어 든다. 숫자보다 빛의 무늬가 먼저 보이게 한다(설계서 3.4절) */
+  const domeSky = $("#sbDomeSky");
+  function monthHabitsNow() {
+    const pool = state.habits.concat(archivedShown());
+    const single = mo.filter !== "all";
+    return { single: single, habits: single ? pool.filter((h) => h.uid === mo.filter) : state.habits };
+  }
+  function renderDomeNow(focus) {
+    const m = monthHabitsNow();
+    renderDome(m.habits);
+    if (focus) domeSky.focus({ preventScroll: true });
+  }
+  function renderDome(habits) {
+    const days = new Date(mo.y, mo.m + 1, 0).getDate();
+    const t0 = todayDate();
+    const C = 195, RIN = 50, ROUT = 166;
+    const K = Math.max(habits.length, 1), rw = (ROUT - RIN) / K, step = 360 / days;
+    const f1 = (v) => Math.round(v * 10) / 10;
+    const pt = (r, deg) => { const a = (deg * Math.PI) / 180; return f1(C + r * Math.cos(a)) + " " + f1(C + r * Math.sin(a)); };
+    const sector = (r1, r2, a1, a2) => "M" + pt(r2, a1) + "A" + r2 + " " + r2 + " 0 0 1 " + pt(r2, a2) + "L" + pt(r1, a2) + "A" + r1 + " " + r1 + " 0 0 0 " + pt(r1, a1) + "Z";
+    const paths = { full: "", half: "", rest: "", miss: "", empty: "", none: "" };
+    let today = "", sel = "", wedges = "", labels = "";
+    for (let d = 1; d <= days; d++) {
+      const date = new Date(mo.y, mo.m, d);
+      const a0 = -90 + step * (d - 1), a1 = a0 + 0.9, a2 = a0 + step - 0.9;
+      habits.forEach((h, k) => {
+        if (beforeStart(h, date)) return;
+        const st = dayState(h, date) || "none";
+        paths[st] += sector(ROUT - (k + 1) * rw + 1.4, ROUT - k * rw - 1.4, a1, a2);
+      });
+      const whole = sector(RIN - 3, ROUT + 3, a0 + 0.3, a0 + step - 0.3);
+      if (keyOf(date) === keyOf(t0)) today = whole;
+      if (d === mo.sel) sel = whole + "M" + pt(RIN - 10, a0 + step / 2) + "L" + pt(ROUT + 22, a0 + step / 2);
+      wedges += '<path class="wedge" data-day="' + d + '" d="' + sector(RIN - 6, ROUT + 26, a0, a0 + step) + '"/>';
+      const lp = pt(180, a0 + step / 2).split(" ");
+      labels += '<text x="' + lp[0] + '" y="' + f1(Number(lp[1]) + 3.2) + '"' + (d === mo.sel ? ' class="on"' : "") + ">" + d + "</text>";
+    }
+    // 고리 밖으로도 천장이 화면 너머까지 이어진다
+    const R = [172, 198, 228, 263, 303, 349, 402, 463, 533];
+    let struct = "", cells = "";
+    R.forEach((r) => { struct += "M" + (C - r) + " " + C + "a" + r + " " + r + " 0 1 0 " + 2 * r + " 0a" + r + " " + r + " 0 1 0 " + -2 * r + " 0"; });
+    for (let j = 0; j < days; j++) struct += "M" + pt(R[0], -90 + step * j) + "L" + pt(R[R.length - 1], -90 + step * j);
+    for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < days; j++) if ((i + j) % 2 === 0) cells += sector(R[i], R[i + 1], -90 + step * j, -90 + step * (j + 1));
+    const d0 = (v) => v || "M0 0";
+    domeSky.innerHTML = '<svg viewBox="0 0 390 390" focusable="false" aria-hidden="true">' +
+      '<defs><radialGradient id="sbDomeGlow"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/><stop offset="0.3" stop-color="#FFF3DA" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF3DA" stop-opacity="0"/></radialGradient>' +
+      '<filter id="sbDomeBloom" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>' +
+      '<rect width="390" height="390" fill="#040507"/>' +
+      '<path d="' + d0(cells) + '" fill="#0B0D10"/><path d="' + struct + '" fill="none" stroke="#16191E" stroke-width="1"/>' +
+      '<path d="' + d0(paths.none) + '" fill="#08090C" stroke="#14171C" stroke-width="0.6"/>' +
+      '<path d="' + d0(paths.miss) + '" fill="#0D0F12" stroke="#3A3D45" stroke-width="0.9"/>' +
+      '<path d="' + d0(paths.empty) + '" fill="#0D0F12" stroke="#8B8272" stroke-width="0.8" stroke-dasharray="2 2"/>' +
+      '<path d="' + d0(paths.rest) + '" fill="none" stroke="#5E5848" stroke-width="0.9"/>' +
+      '<path d="' + d0(paths.full) + '" fill="#FFE9B8" opacity="0.55" filter="url(#sbDomeBloom)"/>' +
+      '<path d="' + d0(paths.half) + '" fill="#F4E3B8" opacity="0.42"/>' +
+      '<path d="' + d0(paths.full) + '" fill="#F6E7C0"/>' +
+      '<path d="' + d0(today) + '" fill="none" stroke="#F1E2BE" stroke-width="1" stroke-dasharray="1 2"/>' +
+      '<path d="' + d0(sel) + '" fill="none" stroke="#FFF3D6" stroke-width="1.3"/>' +
+      '<circle cx="195" cy="195" r="118" fill="url(#sbDomeGlow)" opacity="0.7"/>' +
+      '<circle cx="195" cy="195" r="' + (RIN - 12) + '" fill="#FFF9EC"/>' +
+      '<text x="195" y="203" text-anchor="middle" font-size="22" font-weight="500" fill="#15130F">' + mo.sel + '</text>' +
+      '<g class="dome-labels" font-size="9" text-anchor="middle" fill="#8D877C">' + labels + '</g>' + wedges + '</svg>';
+    $("#sbDomeDay").textContent = fmtDay.format(new Date(mo.y, mo.m, mo.sel));
+    $("#sbPrevDay").disabled = mo.sel <= 1;
+    $("#sbNextDay").disabled = mo.sel >= days;
+    $("#sbDomeOrder").textContent = habits.length ? "바깥 고리부터 " + habits.map((h) => h.name).join(" · ") : "";
+  }
+  domeSky.addEventListener("click", (e) => {
+    const w = e.target.closest(".wedge");
+    if (!w) return;
+    selectDay(Number(w.dataset.day), false);
+    haptic("selection");
+  });
+  domeSky.addEventListener("keydown", (e) => {
+    const days = new Date(mo.y, mo.m + 1, 0).getDate();
+    const k = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[e.key];
+    let next = null;
+    if (k) next = mo.sel + k;
+    else if (e.key === "Home") next = 1;
+    else if (e.key === "End") next = days;
+    if (next === null) return;
+    e.preventDefault();
+    selectDay(Math.min(days, Math.max(1, next)), true);
+  });
+  $("#sbPrevDay").addEventListener("click", () => selectDay(Math.max(1, mo.sel - 1), false));
+  $("#sbNextDay").addEventListener("click", () => selectDay(Math.min(new Date(mo.y, mo.m + 1, 0).getDate(), mo.sel + 1), false));
+  [["했다", '<path d="M2 3h10v8H2Z" fill="#F6E7C0"/>'], ["2분 버전", '<path d="M2 3h10v8H2Z" fill="#F4E3B8" opacity="0.42"/>'],
+    ["못 했다", '<path d="M2.5 3.5h9v7h-9Z" fill="#0D0F12" stroke="#3A3D45"/>'], ["쉬는 날", '<path d="M2.5 3.5h9v7h-9Z" fill="none" stroke="#5E5848"/>'],
+    ["아직", '<path d="M2.5 3.5h9v7h-9Z" fill="#0D0F12" stroke="#8B8272" stroke-dasharray="2 2"/>']].forEach((p) => {
+    const li = document.createElement("li");
+    li.innerHTML = '<svg viewBox="0 0 14 14" aria-hidden="true" focusable="false">' + p[1] + "</svg>";
+    const t = document.createElement("span");
+    t.textContent = p[0];
+    li.append(t);
+    $("#sbDomeLegend").append(li);
+  });
 
   /* ── 루틴 (피사 두오모 광장의 생애의 산책로) ── */
   const rtChains = $("#rtChains");
@@ -2163,10 +2841,9 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
         btn.type = "button"; btn.className = "rt-node"; btn.id = "rt-" + h.uid;
         btn.innerHTML = '<span class="mark"></span><span class="rt-node-text"><span class="rt-node-name"></span><span class="rt-node-meta"></span></span><span class="rt-badge">다음 차례</span>';
         btn.querySelector(".rt-node-name").textContent = h.name;
-        const meta = [];
+        const meta = whenParts(h, state.habits, false);
         if (h.weekdays && h.weekdays.length) meta.push(weekdayLabel(h.weekdays));
-        if (h.when) meta.push(h.when);
-        if (h.mini) meta.push("2분: " + h.mini);
+        if (hasMini(h) && h.mini) meta.push("2분: " + h.mini);
         const metaEl = btn.querySelector(".rt-node-meta");
         metaEl.textContent = meta.join(" · ");
         metaEl.hidden = !meta.length;
@@ -2407,6 +3084,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     renderFilter();
     const single = mo.filter !== "all";
     const habits = single ? pool.filter((h) => h.uid === mo.filter) : state.habits;
+    if (state.theme === "sublime") { renderDome(habits); renderDetail(); renderStats(); updateMonthButtons(); return; }
     const grid = $("#moGrid");
     grid.innerHTML = "";
     const head = document.createElement("div");
@@ -2465,6 +3143,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
       c.tabIndex = on ? 0 : -1;
       if (on && focus) c.focus();
     });
+    if (state.theme === "sublime") renderDomeNow(focus);
     renderDetail();
   }
   function renderDetail() {
@@ -2572,7 +3251,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     opts.className = "close-opts pe";
     opts.setAttribute("role", "radiogroup");
     opts.setAttribute("aria-label", h.name + ", " + fmtDay.format(d) + " 기록 고치기");
-    PE_OPTS.forEach((o) => {
+    PE_OPTS.filter((o) => o[0] !== "half" || hasMini(h) || st === "half").forEach((o) => {
       const id = "pe-" + h.uid + "-" + o[0];
       const input = document.createElement("input");
       input.type = "radio"; input.name = "pe-" + h.uid; input.id = id; input.value = o[0];
@@ -2667,6 +3346,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   function showView(name) {
     Object.keys(views).forEach((k) => { views[k].hidden = k !== name; });
     state.view = name;
+    if (name === "day") requestAnimationFrame(hallToBottom); else cancelJourney();
     tabbar.hidden = !tabs[name];
     Object.keys(tabs).forEach((k) => tabs[k].setAttribute("aria-current", k === name ? "page" : "false"));
     if (name === "day" && state.oculusPending) {
@@ -2729,14 +3409,20 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   const habitLabel = (h, i) => (h.name || "").trim() || (i + 1) + "번 습관";
   const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
   // 편집 중인 습관. wd는 고른 요일(매일이면 일곱 요일 모두), base는 원래 습관(모르는 칸을 지키려고 둔다)
-  const toDraft = (h) => ({
-    uid: h.uid, name: h.name, mini: h.mini, when: h.when,
-    afterMode: h.afterUid ? "habit" : h.afterText ? "text" : "",
-    afterUid: h.afterUid || "", afterText: h.afterText || "",
-    motif: h.motif, since: h.since || "",
-    wd: h.weekdays && h.weekdays.length ? h.weekdays.slice() : ALL_DAYS.slice(),
-    base: h, isNew: false,
-  });
+  // 예전 한 칸('아침 7시 부엌에서')은 시간과 장소로 나눠 채워 두고 무엇을 나눴는지 카드에 알려 준다(legacyWhen)
+  const toDraft = (h) => {
+    const legacy = !h.time && !h.place && h.when ? String(h.when).trim() : "";
+    const split = legacy ? splitWhen(legacy) : null;
+    return {
+      uid: h.uid, name: h.name, mini: h.mini, noMini: h.noMini === true,
+      time: split ? split.time : h.time || "", place: split ? split.place : h.place || "", legacyWhen: legacy,
+      afterMode: h.afterUid ? "habit" : h.afterText ? "text" : "",
+      afterUid: h.afterUid || "", afterText: h.afterText || "",
+      motif: h.motif, since: h.since || "",
+      wd: h.weekdays && h.weekdays.length ? h.weekdays.slice() : ALL_DAYS.slice(),
+      base: h, isNew: false,
+    };
+  };
   function openEdit(opts) {
     const o = opts || {};
     state.editReturn = o.from === "routine" ? "routine" : "day";
@@ -2772,6 +3458,78 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     input.placeholder = placeholder; input.value = h[key] || "";
     input.addEventListener("input", () => { h[key] = input.value; input.classList.remove("invalid"); if (onInput) onInput(); });
     frag.append(label, input);
+    return frag;
+  }
+  // 2분 버전: 필요 없는 습관은 스위치로 끈다. 끄면 오늘 화면과 위젯에서 '2분' 단추가 빠지고 ●만 기록한다. 적어 둔 말은 남겨 둔다
+  function miniField(h) {
+    const frag = document.createDocumentFragment();
+    const head = document.createElement("div");
+    head.className = "mini-head";
+    const label = document.createElement("label");
+    label.htmlFor = "mini-" + h.uid; label.textContent = "2분 버전";
+    const sw = document.createElement("label");
+    sw.className = "mini-sw";
+    const swText = document.createElement("span");
+    swText.textContent = "쓰기";
+    const box = document.createElement("input");
+    box.type = "checkbox"; box.id = "minion-" + h.uid; box.setAttribute("role", "switch");
+    box.checked = !h.noMini;
+    sw.append(swText, box);
+    head.append(label, sw);
+    const input = document.createElement("input");
+    input.type = "text"; input.id = "mini-" + h.uid; input.maxLength = 30; input.autocomplete = "off";
+    input.placeholder = "예: 한 모금 마시기"; input.value = h.mini || "";
+    input.addEventListener("input", () => { h.mini = input.value; });
+    const off = document.createElement("p");
+    off.className = "mini-off";
+    off.textContent = "이 습관은 2분 버전 없이 ● 했다만 기록해요. 오늘 화면과 위젯에서 '2분' 단추가 빠져요.";
+    const sync = () => {
+      const who = (h.name || "").trim();
+      box.setAttribute("aria-label", (who ? who + ", " : "") + "2분 버전 쓰기");
+      input.hidden = !box.checked;
+      off.hidden = box.checked;
+    };
+    box.addEventListener("change", () => { h.noMini = !box.checked; sync(); });
+    sync();
+    frag.append(head, input, off);
+    return frag;
+  }
+  // 언제와 어디서를 따로: 시간은 시계에서 고르고("07:30"으로 저장), 장소는 짧은 말로. 둘 다 비워 둬도 된다
+  function whenWhereField(h) {
+    const frag = document.createDocumentFragment();
+    const tLabel = document.createElement("label");
+    tLabel.htmlFor = "time-" + h.uid; tLabel.textContent = "언제 (선택)";
+    const row = document.createElement("div");
+    row.className = "ww-time";
+    const time = document.createElement("input");
+    time.type = "time"; time.id = "time-" + h.uid; time.value = cleanTime(h.time);
+    const clear = iconBtn("×");
+    clear.classList.add("ww-clear");
+    const sync = () => {
+      const who = (h.name || "").trim();
+      clear.hidden = !time.value;
+      clear.setAttribute("aria-label", (who ? who + " " : "") + "시간 비우기");
+    };
+    const take = () => { h.time = time.value; sync(); };
+    time.addEventListener("input", take);
+    time.addEventListener("change", take);
+    clear.addEventListener("click", () => { time.value = ""; h.time = ""; sync(); time.focus(); });
+    row.append(time, clear);
+    const pLabel = document.createElement("label");
+    pLabel.htmlFor = "place-" + h.uid; pLabel.textContent = "어디서 (선택)";
+    const place = document.createElement("input");
+    place.type = "text"; place.id = "place-" + h.uid; place.maxLength = 30; place.autocomplete = "off";
+    place.placeholder = "예: 부엌 식탁"; place.value = h.place || "";
+    place.addEventListener("input", () => { h.place = place.value; });
+    frag.append(tLabel, row, pLabel, place);
+    if (h.legacyWhen) {
+      const note = document.createElement("p");
+      note.className = "ww-note";
+      note.textContent = "예전에 한 칸에 적은 말: '" + h.legacyWhen + "'. " +
+        (cleanTime(splitWhen(h.legacyWhen).time) ? "시간과 장소로 나눠 두었어요." : "장소 칸에 옮겨 두었어요. 시간은 직접 골라 주세요.") + " 맞는지 보고 저장해 주세요.";
+      frag.append(note);
+    }
+    sync();
     return frag;
   }
   // 이어 붙일 수 있는 습관: 자기 자신과 자기 뒤에 이어진 습관(고리가 생김), 이미 다른 습관이 뒤에 붙은 습관은 뺀다
@@ -2848,12 +3606,18 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   // 편집 중인 습관을 저장할 모양으로 바꾼다. 원래 습관의 모르는 칸은 그대로 둔다
   function draftToHabit(h) {
     const out = Object.assign({}, h.base || {}, {
-      uid: h.uid, name: (h.name || "").trim(), mini: (h.mini || "").trim(), when: (h.when || "").trim(),
+      uid: h.uid, name: (h.name || "").trim(), mini: (h.mini || "").trim(), when: "",
       afterUid: h.afterMode === "habit" ? h.afterUid : "",
       afterText: h.afterMode === "text" ? (h.afterText || "").trim().slice(0, 24) : "",
       motif: Number.isInteger(h.motif) ? h.motif : -1, since: h.since || "",
       weekdays: cleanWeekdays(h.wd),
     });
+    // 예전 한 칸(when)은 편집 화면에서 시간과 장소로 나눠 보여 줬으니 저장할 때 비운다
+    const time = cleanTime(h.time);
+    if (time) out.time = time; else delete out.time;
+    const place = (h.place || "").trim().slice(0, 30);
+    if (place) out.place = place; else delete out.place;
+    if (h.noMini) out.noMini = true; else delete out.noMini;
     delete out.archivedOn;
     return out;
   }
@@ -2968,9 +3732,9 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
       head.append(no, up, down, del);
       li.append(head,
         field("name", "이름", "예: 아침 물 한 잔", 24, h, refreshStackTexts),
-        field("mini", "2분 버전", "예: 한 모금 마시기", 30, h),
+        miniField(h),
         weekdayField(h),
-        field("when", "언제·어디서 (선택)", "예: 07:00 부엌에서", 30, h),
+        whenWhereField(h),
         afterField(h));
       editList.append(li);
 
@@ -3039,7 +3803,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   $("#edit-identity").addEventListener("input", (e) => { if (draft) draft.identity = e.target.value; });
   $("#editAdd").addEventListener("click", () => {
     if (!draft || draft.habits.length >= MAX_HABITS) return;
-    const h = { uid: newUid(), name: "", mini: "", when: "", afterMode: "", afterUid: "", afterText: "", motif: -1, since: keyOf(todayDate()), wd: ALL_DAYS.slice(), base: null, isNew: true };
+    const h = { uid: newUid(), name: "", mini: "", noMini: false, time: "", place: "", legacyWhen: "", afterMode: "", afterUid: "", afterText: "", motif: -1, since: keyOf(todayDate()), wd: ALL_DAYS.slice(), base: null, isNew: true };
     draft.habits.push(h);
     renderEditList();
     showEditMsg("");
@@ -3171,6 +3935,9 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     db = cleanDb(data);
     state.identity = db.identity;
     state.habits = db.habits;
+    state.theme = themeOf(db);
+    applyTheme();
+    renderThemePicker();
     saveDb();
     reloadDay();
     draft = { identity: state.identity, habits: state.habits.map(toDraft), archived: (db.archived || []).map((h) => Object.assign({}, h)) };
@@ -3308,7 +4075,7 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
      월요일부터 일요일까지 일곱 기둥, 세 정류장(잘된 것·잘 안된 것·배운 것), 난이도 점검, 막힌 습관 처방, 다음 주 실험 하나.
      답은 그 주 월요일 날짜 칸(db.weeks["YYYY-MM-DD"])에 적는다 */
   const WEEK_LAWS = [
-    ["obvious", "분명했나?", "신호가 눈에 띄었나요? '언제·어디서'와 '무엇 다음에'를 더 또렷하게 정해 봐요."],
+    ["obvious", "분명했나?", "신호가 눈에 띄었나요? '언제', '어디서', '무엇 다음에'를 더 또렷하게 정해 봐요."],
     ["attractive", "매력적이었나?", "하고 싶었나요? 좋아하는 일과 묶거나, 하고 나서 얻는 것을 떠올려 봐요."],
     ["easy", "쉬웠나?", "시작이 쉬웠나요? 2분 버전으로 줄이고, 필요한 것을 미리 꺼내 둬요."],
     ["satisfying", "만족스러웠나?", "하고 나서 뿌듯했나요? 마치자마자 기록하고 작은 보상을 붙여 봐요."],
@@ -3449,8 +4216,8 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     const parts = [];
     if (v === "easy") parts.push("조금 늘려 볼까요? 한 번에 한 단계만 올려요.");
     else if (v === "right") parts.push("딱 좋아요. 이대로 이어 가요.");
-    else if (v === "hard") parts.push(h.mini ? "2분 버전 '" + h.mini + "'부터 다시 시작해 볼까요? 시작이 습관이 되면 늘리기 쉬워요." : "2분 안에 끝나는 버전을 정해 볼까요? 습관 편집의 '2분 버전'에 적어요.");
-    if (keptHalfTwoWeeks(h)) parts.push("2주 내내 2분 버전을 지켰어요. 한 단계 올려 볼까요?");
+    else if (v === "hard") parts.push(!hasMini(h) ? "힘들다면 습관 편집에서 2분 버전을 다시 켜 볼까요? 2분 안에 끝나는 시작만 정해도 이어 가기 쉬워요." : h.mini ? "2분 버전 '" + h.mini + "'부터 다시 시작해 볼까요? 시작이 습관이 되면 늘리기 쉬워요." : "2분 안에 끝나는 버전을 정해 볼까요? 습관 편집의 '2분 버전'에 적어요.");
+    if (hasMini(h) && keptHalfTwoWeeks(h)) parts.push("2주 내내 2분 버전을 지켰어요. 한 단계 올려 볼까요?");
     return parts.join(" ");
   }
   function renderLevels() {
@@ -3814,10 +4581,8 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     state.habits.forEach((h) => {
       const li = document.createElement("li");
       const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = h.name;
-      const parts = [weekdayLabel(h.weekdays)];
-      const cue = anchorLabel(h, state.habits);
-      if (cue) parts.push(cue + " 다음에"); else if (h.when) parts.push(h.when);
-      if (h.mini) parts.push("2분 버전: " + h.mini);
+      const parts = [weekdayLabel(h.weekdays)].concat(whenParts(h, state.habits, true));
+      if (hasMini(h) && h.mini) parts.push("2분 버전: " + h.mini);
       const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = parts.join(" · ");
       li.append(nm, meta);
       list.append(li);
@@ -4000,6 +4765,8 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
   fillNotes();
   $("#optReduce").checked = state.reduce;
   applyReduce();
+  applyTheme(true);
+  renderThemePicker();
   showView("day");
   rebuildDay();
   checkAllDone(true);
@@ -4052,13 +4819,15 @@ html.app .screen :is(input, textarea, select) { -webkit-user-select: text; user-
     const bars = {
       dawn: ["#CDE8E1", "#FFFFFF", false], day: ["#E3ECF4", "#FFFFFF", false], dusk: ["#F4CDB2", "#FFF9F4", false],
       night: ["#141C36", "#242E52", true], evening: ["#1E1B18", "#24201C", true], closed: ["#0D1330", "#121A3A", true],
+      sublime: ["#060709", "#050608", true],
     };
     const syncBars = () => {
       const mode = screenEl.dataset.mode;
-      const b = bars[mode === "evening" || mode === "closed" ? mode : screenEl.dataset.tod] || bars.day;
+      const key = screenEl.dataset.space === "sublime" ? "sublime" : mode === "evening" || mode === "closed" ? mode : screenEl.dataset.tod;
+      const b = bars[key] || bars.day;
       try { NATIVE.setBars(b[0], b[1], b[2]); } catch (e) { /* 막대 색을 바꿀 수 없는 환경 */ }
     };
-    new MutationObserver(syncBars).observe(screenEl, { attributes: true, attributeFilter: ["data-tod", "data-mode"] });
+    new MutationObserver(syncBars).observe(screenEl, { attributes: true, attributeFilter: ["data-tod", "data-mode", "data-space"] });
     syncBars();
   }
 })();
